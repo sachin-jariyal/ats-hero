@@ -166,8 +166,9 @@ please join us we're you'll we'll our
   <div class="shell">
     <header class="top">
       <div class="brand">
-        <div class="mark">A</div>
+        <div class="mark" aria-hidden="true">AH</div>
         <div>
+          <p class="eyebrow">Browser-only match desk</p>
           <h1>ATS Hero</h1>
           <p>Free resume ATS score checker</p>
         </div>
@@ -176,12 +177,13 @@ please join us we're you'll we'll our
     </header>
 
     <section class="hero">
-      <h2>See how this resume matches this job.</h2>
+      <p class="eyebrow">Scan flow</p>
+      <h2>See the match before an employer’s screener does.</h2>
       <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
       <ol class="steps">
-        <li><strong>1</strong><span>Add the resume</span></li>
-        <li><strong>2</strong><span>Paste the job</span></li>
-        <li><strong>3</strong><span>Read the charts and fixes</span></li>
+        <li><strong>1</strong><span><b>Add the resume</b><small>File or pasted text</small></span></li>
+        <li><strong>2</strong><span><b>Paste the job</b><small>Include the title</small></span></li>
+        <li><strong>3</strong><span><b>Read the report</b><small>Charts and every fix</small></span></li>
       </ol>
     </section>
 
@@ -220,27 +222,27 @@ please join us we're you'll we'll our
     <div class="actions">
       <button class="btn copper" type="button" id="scan">3 · Score this match</button>
       <button class="btn secondary" type="button" id="sample-both">Try both samples</button>
-      <button class="btn secondary" type="button" id="clear">Clear</button>
+      <button class="btn ghost" type="button" id="clear">Clear</button>
     </div>
 
     <section class="report" id="report"></section>
   </div>
 `;var _x=document.querySelector(`#resume-text`),vx=document.querySelector(`#job-text`),yx=document.querySelector(`#status`),bx=document.querySelector(`#report`),xx=document.querySelector(`#file`),Sx=document.querySelector(`#drop`);document.querySelector(`#pick-file`).addEventListener(`click`,()=>xx.click()),document.querySelector(`#sample-resume`).addEventListener(`click`,()=>{_x.value=p,dx=_8(p),fx=!0,n5(),r5(``)}),document.querySelector(`#sample-job`).addEventListener(`click`,()=>{vx.value=m,px=!0,n5(),r5(``)}),document.querySelector(`#sample-both`).addEventListener(`click`,()=>{_x.value=p,vx.value=m,dx=_8(p),px=fx=!0,mx=[],n5(),wx()}),document.querySelector(`#clear`).addEventListener(`click`,()=>{dx=null,_x.value=``,vx.value=``,px=fx=!1,mx=[],gx=hx=null,bx.classList.remove(`on`),bx.innerHTML=``,xx.value=``,n5(),r5(``)}),document.querySelector(`#scan`).addEventListener(`click`,()=>wx()),_x.addEventListener(`input`,()=>{fx=!1,dx=_x.value.trim()?_8(_x.value):null,n5()}),vx.addEventListener(`input`,()=>{px=!1,n5()}),xx.addEventListener(`change`,()=>{let e=xx.files?.[0];e&&Cx(e)}),[`dragenter`,`dragover`].forEach(e=>{Sx.addEventListener(e,e=>{e.preventDefault(),Sx.classList.add(`drag`)})}),[`dragleave`,`drop`].forEach(e=>{Sx.addEventListener(e,e=>{e.preventDefault(),Sx.classList.remove(`drag`)})}),Sx.addEventListener(`drop`,e=>{let t=e.dataTransfer?.files[0];t&&Cx(t)});async function Cx(e){r5(`Reading file…`);try{dx=await g8(e),_x.value=dx.text,fx=!1,n5(),r5(`Loaded ${e.name}`)}catch(e){dx=null,r5(e instanceof Error?e.message:`That file could not be read.`)}}function wx(){let e=vx.value.trim(),t=_x.value.trim();if(!t&&!dx){r5(`Add a resume by uploading a file or pasting text.`),bx.classList.remove(`on`);return}if(!e){r5(`Paste a job description to score the match.`),bx.classList.remove(`on`);return}if(t.length<40){r5(`The resume text is too short to score. Paste more of the resume.`);return}if(e.length<40){r5(`The job description is too short to score. Paste more of the posting.`);return}let n=dx&&dx.text===t?dx:_8(t);hx=ox(n.text,e,n.layout,mx),gx=null,Tx(hx),r5(``),bx.scrollIntoView({behavior:`smooth`,block:`start`})}function Tx(e){let t=e.hardSkills.filter(e=>!e.found),n=e.checks.filter(e=>e.status===`pass`).length,r=e.checks.filter(e=>e.status===`warn`).length,i=e.checks.filter(e=>e.status===`fail`).length;bx.classList.add(`on`),bx.innerHTML=`
     <div class="report-head">
-      <h2>Match report</h2>
+      <p class="eyebrow">Match report</p>
+      <h2>How this resume reads against this job</h2>
       <p>Charts compare this resume with this job. Every fix below is free and fully visible.</p>
     </div>
     <div class="scoreboard">
-      <div class="score-card">
+      <div class="score-card ${e.overall>=e.target?`is-ready`:`is-short`}">
         <h3>Overall match</h3>
-        ${function(e,t){let n=Math.PI*54,r=Math.max(0,Math.min(100,e))/100,i=n*(1-t/100);return`<svg class="gauge" viewBox="0 0 140 92" role="img" aria-label="Overall match ${e} out of 100">
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#eadfce" stroke-width="12" stroke-linecap="round"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c45c26" stroke-width="12" stroke-linecap="round"
+        ${function(e,t){let n=Math.PI*54,r=Math.max(0,Math.min(100,e))/100,i=Math.PI*(1-t/100),a=70+Math.cos(i)*54,o=78-Math.sin(i)*54;return`<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Overall match ${e} out of 100">
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#24352c" stroke-width="14" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f0a15a" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${n}" stroke-dashoffset="${n*(1-r)}"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#1b3a2f" stroke-width="2"
-      stroke-dasharray="2 ${n}" stroke-dashoffset="${i}"></path>
-    <text x="70" y="68" text-anchor="middle" class="gauge-score">${e}</text>
-    <text x="70" y="86" text-anchor="middle" class="gauge-label">target ${t}</text>
+    <line class="gauge-tick" x1="${a.toFixed(1)}" y1="${o.toFixed(1)}" x2="${(70+Math.cos(i)*68).toFixed(1)}" y2="${(78-Math.sin(i)*68).toFixed(1)}"></line>
+    <text x="70" y="66" text-anchor="middle" class="gauge-score">${e}</text>
+    <text x="70" y="88" text-anchor="middle" class="gauge-label">target ${t}</text>
   </svg>`}(e.overall,e.target)}
         <p>${e.overall>=e.target?`At or above the 75 target.`:`Below the 75 target for this posting.`}</p>
       </div>
@@ -324,7 +326,7 @@ please join us we're you'll we'll our
       </div>
     </div>
   `,bx.querySelectorAll(`[data-exclude]`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.dataset.exclude;mx.includes(t)||mx.push(t),wx()})}),bx.querySelectorAll(`[data-term]`).forEach(e=>{e.addEventListener(`click`,()=>{gx=e.dataset.term||null,hx&&Tx(hx)})})}function Ex(e){if(!e.length)return``;let t=Math.max(1,...e.map(e=>Math.max(e.jdCount,e.resumeCount)));return`<div class="compare-chart" role="img" aria-label="Job and resume frequency">
-    <div class="compare-legend"><span class="job"></span> Job <span class="resume"></span> Resume</div>
+    <div class="compare-legend"><span class="job"></span> Job frequency <span class="resume"></span> Resume frequency</div>
     ${e.map(e=>{let n=Math.round(e.jdCount/t*100),r=Math.round(e.resumeCount/t*100);return`<div class="compare-row">
           <span>${i5(e.name)}</span>
           <div class="compare-bars">
