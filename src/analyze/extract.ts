@@ -2,7 +2,7 @@ import { HARD_SKILLS } from "../data/hard-skills";
 import { SOFT_SKILLS } from "../data/soft-skills";
 import { STOPWORDS } from "../data/stopwords";
 import type { SkillHit } from "../types";
-import { countSkill, linesOf } from "../parse/text";
+import { countSkill, foldText, linesOf, stemToken } from "../parse/text";
 
 const HARD_INDEX = dedupeSkills(HARD_SKILLS);
 const SOFT_INDEX = dedupeSkills(SOFT_SKILLS);
@@ -57,19 +57,20 @@ export function extractKeywords(
     [...hard, ...soft].flatMap((skill) => [skill.name, ...skill.aliases]).map((term) => term.toLowerCase()),
   );
   const counts = new Map<string, number>();
-  const tokens = jobText.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g) || [];
+  const blockedFolded = new Set([...blocked].map((term) => foldText(term)));
+  const tokens = foldText(jobText).split(" ").filter(Boolean);
 
   for (const raw of tokens) {
-    const token = raw.replace(/^[./-]+|[./-]+$/g, "");
-    if (STOPWORDS.has(token) || blocked.has(token) || excluded.has(token)) continue;
+    const token = stemToken(raw);
+    if (STOPWORDS.has(raw) || STOPWORDS.has(token) || blocked.has(raw) || blockedFolded.has(token) || excluded.has(token)) continue;
     if (token.length < 4) continue;
     counts.set(token, (counts.get(token) || 0) + 1);
   }
 
   const phrases = extractTitleCasePhrases(jobText);
   for (const phrase of phrases) {
-    const key = phrase.toLowerCase();
-    if (STOPWORDS.has(key) || blocked.has(key) || excluded.has(key)) continue;
+    const key = foldText(phrase);
+    if (!key || STOPWORDS.has(key) || blocked.has(key) || blockedFolded.has(key) || excluded.has(key)) continue;
     counts.set(key, (counts.get(key) || 0) + 1);
   }
 
@@ -243,11 +244,11 @@ export function matchTitle(jobTitle: string | null, resumeText: string) {
       fix: "Paste the job title as the first line of the job description, then scan again.",
     };
   }
-  const titleNorm = jobTitle.toLowerCase();
-  const resumeNorm = resumeText.toLowerCase();
+  const titleNorm = foldText(jobTitle);
+  const resumeNorm = foldText(resumeText);
   const exact = resumeNorm.includes(titleNorm);
-  const words = titleNorm.split(/[^a-z0-9+#.]+/).filter((word) => word.length > 2 && !STOPWORDS.has(word));
-  const hitWords = words.filter((word) => resumeNorm.includes(word));
+  const words = titleNorm.split(" ").filter((word) => word.length > 2 && !STOPWORDS.has(word));
+  const hitWords = words.filter((word) => resumeNorm.split(" ").map(stemToken).includes(stemToken(word)));
   const coverage = words.length ? hitWords.length / words.length : 0;
   const score = exact ? 100 : Math.round(coverage * 80);
   const matched = score >= 70;
