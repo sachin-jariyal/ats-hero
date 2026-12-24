@@ -91,6 +91,42 @@ button { cursor: pointer; }
   margin: 0 0 10px;
 }
 .lede { max-width: 62ch; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.steps li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: #fbf6ec;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.steps strong, .step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #f7f1e6;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.85rem;
+  flex: 0 0 auto;
+}
+.step-num { margin-right: 6px; }
+.report-head { margin: 0 0 12px; }
+.report-head h2 {
+  font-family: var(--serif);
+  margin: 0 0 4px;
+  font-size: 1.7rem;
+}
+.report-head p { margin: 0; color: var(--muted); }
 
 .grid {
   display: grid;
@@ -191,44 +227,57 @@ textarea {
   border-radius: 20px;
   padding: 18px;
 }
-.score-ring {
-  width: 148px;
-  height: 148px;
-  margin: 8px auto 12px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(var(--copper) calc(var(--p) * 1%), #eadfce 0);
-}
-.score-ring span {
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  background: var(--card);
-  display: grid;
-  place-items: center;
-  font-family: var(--serif);
-  font-size: 2.2rem;
-}
+.score-card h3, .section-card h3 { margin: 0 0 8px; font-family: var(--serif); }
+.gauge { width: min(220px, 100%); display: block; margin: 0 auto; }
+.gauge-score { font-family: var(--serif); font-size: 28px; fill: var(--ink); }
+.gauge-label { font-size: 11px; fill: var(--muted); }
 .score-card p { text-align: center; margin: 0; color: var(--muted); }
 
-.sections {
+.bar-chart, .compare-chart { display: grid; gap: 10px; }
+.bar-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
 }
-.meter {
-  height: 8px;
+.bar-row span { color: var(--muted); font-size: 0.92rem; }
+.bar-track, .compare-bars, .parse-stack {
+  grid-column: 1 / -1;
+  height: 10px;
   background: #eadfce;
   border-radius: 99px;
   overflow: hidden;
-  margin-top: 8px;
 }
-.meter > i {
-  display: block;
-  height: 100%;
-  background: var(--forest-2);
+.bar-track i, .compare-bars i, .parse-stack i { display: block; height: 100%; }
+.bar-track i { background: var(--forest-2); }
+.compare-legend { color: var(--muted); font-size: 0.85rem; display: flex; gap: 8px; align-items: center; }
+.compare-legend span { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+.compare-legend .job, .compare-bars .job { background: #c45c26; }
+.compare-legend .resume, .compare-bars .resume { background: #1b3a2f; }
+.compare-bars .resume.missing { background: #a33b32; }
+.compare-row { display: grid; gap: 4px; }
+.compare-bars { display: grid; gap: 4px; height: auto; background: transparent; overflow: visible; }
+.compare-line {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
 }
+.compare-line em { font-style: normal; color: var(--muted); font-size: 0.8rem; }
+.compare-bars i { display: block; height: 8px; border-radius: 99px; min-width: 4px; }
+.parse-chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.parse-score { font-family: var(--serif); font-size: 2rem; }
+.parse-stack { grid-column: auto; display: flex; height: 14px; }
+.parse-stack .pass { background: #1f7a4d; }
+.parse-stack .warn { background: #a15c07; }
+.parse-stack .fail { background: #a33b32; }
+.parse-chart .hint { grid-column: 1 / -1; margin: 0; }
 
 .block { margin-bottom: 16px; }
 .block h3 { margin: 0 0 8px; font-family: var(--serif); }
@@ -305,7 +354,7 @@ mark { background: #f3d7c4; color: inherit; padding: 0 2px; }
   .top, .privacy { text-align: left; }
   .top { flex-direction: column; align-items: flex-start; }
   .privacy { max-width: none; text-align: left; }
-  .grid, .scoreboard, .sections, .context { grid-template-columns: 1fr; }
+  .grid, .scoreboard, .sections, .context, .steps { grid-template-columns: 1fr; }
   .skill-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .skill-list .freq { grid-column: 1; }
   .skill-list li .linkish:last-child { grid-column: 2; justify-self: end; }

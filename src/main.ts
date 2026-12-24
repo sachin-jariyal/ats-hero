@@ -29,12 +29,17 @@ app.innerHTML = `
     <section class="hero">
       <h2>See how this resume matches this job.</h2>
       <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
+      <ol class="steps">
+        <li><strong>1</strong><span>Add the resume</span></li>
+        <li><strong>2</strong><span>Paste the job</span></li>
+        <li><strong>3</strong><span>Read the charts and fixes</span></li>
+      </ol>
     </section>
 
     <div class="grid">
       <section class="panel">
         <header>
-          <h3>Resume</h3>
+          <h3><span class="step-num">1</span> Resume</h3>
           <span class="sample-flag" id="resume-sample">ATS Hero sample data</span>
         </header>
         <div class="drop" id="drop">
@@ -51,7 +56,7 @@ app.innerHTML = `
 
       <section class="panel">
         <header>
-          <h3>Job description</h3>
+          <h3><span class="step-num">2</span> Job description</h3>
           <span class="sample-flag" id="job-sample">ATS Hero sample data</span>
         </header>
         <div class="row">
@@ -64,7 +69,7 @@ app.innerHTML = `
 
     <p class="status" id="status" role="alert"></p>
     <div class="actions">
-      <button class="btn copper" type="button" id="scan">Score this match</button>
+      <button class="btn copper" type="button" id="scan">3 · Score this match</button>
       <button class="btn secondary" type="button" id="sample-both">Try both samples</button>
       <button class="btn secondary" type="button" id="clear">Clear</button>
     </div>
@@ -194,52 +199,57 @@ function runScan() {
   selectedTerm = null;
   renderReport(lastReport);
   setStatus("");
+  reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderReport(report: ScanReport) {
   const missingHard = report.hardSkills.filter((skill) => !skill.found);
+  const parsePass = report.checks.filter((check) => check.status === "pass").length;
+  const parseWarn = report.checks.filter((check) => check.status === "warn").length;
+  const parseFail = report.checks.filter((check) => check.status === "fail").length;
   reportEl.classList.add("on");
   reportEl.innerHTML = `
+    <div class="report-head">
+      <h2>Match report</h2>
+      <p>Charts compare this resume with this job. Every fix below is free and fully visible.</p>
+    </div>
     <div class="scoreboard">
       <div class="score-card">
-        <div class="score-ring" style="--p:${report.overall}"><span>${report.overall}</span></div>
+        <h3>Overall match</h3>
+        ${gaugeChart(report.overall, report.target)}
         <p>${report.overall >= report.target ? "At or above the 75 target." : "Below the 75 target for this posting."}</p>
       </div>
       <div class="section-card">
         <h3>Section scores</h3>
-        <div class="sections">
-          ${report.sections
-            .map((section) => {
-              const value = section.score == null ? "—" : String(section.score);
-              const width = section.score == null ? 0 : section.score;
-              return `<div>
-                <strong>${escapeHtml(section.label)}</strong>
-                <span> ${value}${section.included ? "" : " · shown, not weighted"}</span>
-                <div class="meter"><i style="width:${width}%"></i></div>
-                <p class="hint">${escapeHtml(section.summary)}</p>
-              </div>`;
-            })
-            .join("")}
-        </div>
+        ${barChart(
+          report.sections.map((section) => ({
+            label: section.label,
+            value: section.score,
+            note: section.included ? "" : "shown, not weighted",
+          })),
+        )}
       </div>
     </div>
 
     <div class="block">
       <h3>How this score works</h3>
-      <p class="how">The overall match score is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
+      <p class="how">The overall match score is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
     </div>
 
     <div class="block">
       <h3>Hard skills</h3>
-      <p class="sub">${missingHard.length} missing. Frequency is job description vs resume.</p>
+      <p class="sub">${missingHard.length} missing. Bars compare how often each skill appears in the job and on the resume.</p>
+      ${compareChart(report.hardSkills)}
       ${skillTable(report.hardSkills)}
     </div>
     <div class="block">
       <h3>Soft skills</h3>
+      ${compareChart(report.softSkills)}
       ${skillTable(report.softSkills)}
     </div>
     <div class="block">
       <h3>Keywords</h3>
+      ${compareChart(report.keywords)}
       ${skillTable(report.keywords)}
     </div>
 
@@ -256,6 +266,7 @@ function renderReport(report: ScanReport) {
     <div class="block">
       <h3>ATS parseability · ${report.parseScore}</h3>
       <p class="sub">${report.wordCount} words · ${report.measurableResults} measurable result${report.measurableResults === 1 ? "" : "s"} · source: ${escapeHtml(sourceLabel(report))}</p>
+      ${parseChart(report.parseScore, parsePass, parseWarn, parseFail)}
       <div class="checks">
         ${report.checks
           .map(
@@ -298,6 +309,72 @@ function renderReport(report: ScanReport) {
       if (lastReport) renderReport(lastReport);
     });
   });
+}
+
+function gaugeChart(score: number, target: number): string {
+  const radius = 54;
+  const circumference = Math.PI * radius;
+  const filled = Math.max(0, Math.min(100, score)) / 100;
+  const targetOffset = circumference * (1 - target / 100);
+  return `<svg class="gauge" viewBox="0 0 140 92" role="img" aria-label="Overall match ${score} out of 100">
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#eadfce" stroke-width="12" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c45c26" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - filled)}"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#1b3a2f" stroke-width="2"
+      stroke-dasharray="2 ${circumference}" stroke-dashoffset="${targetOffset}"></path>
+    <text x="70" y="68" text-anchor="middle" class="gauge-score">${score}</text>
+    <text x="70" y="86" text-anchor="middle" class="gauge-label">target ${target}</text>
+  </svg>`;
+}
+
+function barChart(rows: { label: string; value: number | null; note: string }[]): string {
+  return `<div class="bar-chart" role="img" aria-label="Section scores">
+    ${rows
+      .map((row) => {
+        const value = row.value == null ? 0 : row.value;
+        const shown = row.value == null ? "—" : String(row.value);
+        return `<div class="bar-row">
+          <span>${escapeHtml(row.label)}${row.note ? ` · ${escapeHtml(row.note)}` : ""}</span>
+          <strong>${shown}</strong>
+          <div class="bar-track"><i style="width:${value}%"></i></div>
+        </div>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+function compareChart(skills: SkillHit[]): string {
+  if (!skills.length) return "";
+  const max = Math.max(1, ...skills.map((skill) => Math.max(skill.jdCount, skill.resumeCount)));
+  return `<div class="compare-chart" role="img" aria-label="Job and resume frequency">
+    <div class="compare-legend"><span class="job"></span> Job <span class="resume"></span> Resume</div>
+    ${skills
+      .map((skill) => {
+        const jobWidth = Math.round((skill.jdCount / max) * 100);
+        const resumeWidth = Math.round((skill.resumeCount / max) * 100);
+        return `<div class="compare-row">
+          <span>${escapeHtml(skill.name)}</span>
+          <div class="compare-bars">
+            <div class="compare-line"><em>Job ${skill.jdCount}</em><i class="job" style="width:${jobWidth}%"></i></div>
+            <div class="compare-line"><em>Resume ${skill.resumeCount}</em><i class="resume ${skill.found ? "" : "missing"}" style="width:${Math.max(resumeWidth, skill.found ? 0 : 4)}%"></i></div>
+          </div>
+        </div>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+function parseChart(score: number, pass: number, warn: number, fail: number): string {
+  const total = Math.max(1, pass + warn + fail);
+  return `<div class="parse-chart" role="img" aria-label="ATS parseability ${score}">
+    <div class="parse-score">${score}</div>
+    <div class="parse-stack">
+      <i class="pass" style="width:${(pass / total) * 100}%"></i>
+      <i class="warn" style="width:${(warn / total) * 100}%"></i>
+      <i class="fail" style="width:${(fail / total) * 100}%"></i>
+    </div>
+    <p class="hint">${pass} pass · ${warn} warn · ${fail} fail</p>
+  </div>`;
 }
 
 function skillTable(skills: SkillHit[]): string {
