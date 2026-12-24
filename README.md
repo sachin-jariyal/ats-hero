@@ -15,7 +15,18 @@ The dev server listens on http://127.0.0.1:5173.
 
 ## GitHub Pages
 
-The published site is the project Pages URL https://sachin-jariyal.github.io/ats-hero/. A production build for that URL uses the `/ats-hero/` asset base. The Pages workflow sets `GITHUB_PAGES=true` so scripts, styles, the favicon, and the PDF worker load under that path. Local `npm run dev` and `npm run build` keep the `/` base.
+The published site is the project Pages URL https://sachin-jariyal.github.io/ats-hero/. GitHub Pages currently publishes the `main` branch root, so that root contains the production build: `index.html`, `assets/`, `favicon.svg`, and `samples/`. Those files use the `/ats-hero/` asset base. The Vite source entry is `app.html`. Local `npm run dev` still serves the source app at `/`.
+
+After changing the app, rebuild the Pages files and commit them:
+
+```bash
+GITHUB_PAGES=true npm run build
+cp dist/index.html index.html
+rm -rf assets samples
+cp -a dist/assets assets
+cp -a dist/samples samples
+cp dist/favicon.svg favicon.svg
+```
 
 ## Scoring
 

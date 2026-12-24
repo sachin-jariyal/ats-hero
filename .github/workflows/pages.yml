@@ -1,21 +1,16 @@
-name: Deploy GitHub Pages
+name: Check GitHub Pages build
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,17 +23,18 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Confirm committed Pages files match the production build
+        run: |
+          test -f index.html
+          test -f favicon.svg
+          test -f .nojekyll
+          grep -q '/ats-hero/assets/' index.html
+          grep -q '/ats-hero/favicon.svg' index.html
+          if grep -q '%BASE_URL%' index.html || grep -q '/src/main.ts' index.html; then
+            echo "Root index.html is still the unbuilt source."
+            exit 1
+          fi
+          diff -u index.html dist/index.html
+          diff -u favicon.svg dist/favicon.svg
+          diff -ru assets dist/assets
+          diff -ru samples dist/samples
