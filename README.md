@@ -1,4 +1,4 @@
-# PlainScore
+# ATS Hero
 
 Free resume ATS score checker. Upload a PDF, DOCX, or text resume, or paste the text, then paste a job description. Scoring runs entirely in the browser.
 

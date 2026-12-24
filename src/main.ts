@@ -17,9 +17,9 @@ app.innerHTML = `
   <div class="shell">
     <header class="top">
       <div class="brand">
-        <div class="mark">P</div>
+        <div class="mark">A</div>
         <div>
-          <h1>PlainScore</h1>
+          <h1>ATS Hero</h1>
           <p>Free resume ATS score checker</p>
         </div>
       </div>
@@ -28,14 +28,14 @@ app.innerHTML = `
 
     <section class="hero">
       <h2>See how this resume matches this job.</h2>
-      <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. PlainScore compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
+      <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
     </section>
 
     <div class="grid">
       <section class="panel">
         <header>
           <h3>Resume</h3>
-          <span class="sample-flag" id="resume-sample">Sample data</span>
+          <span class="sample-flag" id="resume-sample">ATS Hero sample data</span>
         </header>
         <div class="drop" id="drop">
           <p>Drop a PDF, DOCX, or TXT file here</p>
@@ -52,7 +52,7 @@ app.innerHTML = `
       <section class="panel">
         <header>
           <h3>Job description</h3>
-          <span class="sample-flag" id="job-sample">Sample data</span>
+          <span class="sample-flag" id="job-sample">ATS Hero sample data</span>
         </header>
         <div class="row">
           <button class="btn secondary" type="button" id="sample-job">Use sample job description</button>
