@@ -69,6 +69,12 @@ button { cursor: pointer; }
   overflow: visible;
 }
 .cape-body { fill: var(--red); }
+.cape-gold {
+  fill: none;
+  stroke: #e6b325;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
 .cape-fold {
   fill: none;
   stroke: var(--red-deep);
@@ -83,19 +89,23 @@ button { cursor: pointer; }
   margin-left: 2px;
   margin-top: 8px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e85a6c, #c41e3a 58%, #9a1830);
-  color: #ffffff;
+  background: radial-gradient(circle at 32% 28%, #d83a52, #c41e3a 52%, #8e1529);
+  color: #ffcc33;
   display: grid;
   place-items: center;
-  border: 2px solid #ffffff;
-  box-shadow: 0 10px 24px rgba(196, 30, 58, 0.24);
+  border: 3px solid #f0c14b;
+  box-shadow:
+    inset 0 0 0 2px #9a1830,
+    0 0 0 1.5px #c8921a,
+    0 10px 24px rgba(196, 30, 58, 0.24);
 }
 .hero-bolt {
-  width: 30px;
-  height: 30px;
+  width: 31px;
+  height: 31px;
   display: block;
-  fill: #ffffff;
 }
+.bolt-body { fill: #ffcc33; }
+.bolt-shine { fill: #fff3b0; opacity: 0.55; }
 .eyebrow {
   margin: 0 0 4px;
   color: var(--red);
@@ -778,7 +788,7 @@ mark { background: #fde8eb; color: inherit; padding: 0 2px; }
   .mark-wrap { width: 132px; height: 60px; }
   .hero-cape { width: 132px; height: 60px; left: 0; top: 0; }
   .mark { width: 48px; height: 48px; margin-left: 2px; margin-top: 6px; }
-  .hero-bolt { width: 26px; height: 26px; }
+  .hero-bolt { width: 28px; height: 28px; }
   .bar-chart {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
   }
