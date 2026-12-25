@@ -82,15 +82,19 @@ button { cursor: pointer; }
   height: 52px;
   margin-left: 2px;
   margin-top: 8px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, #e23b52, #c41e3a);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e85a6c, #c41e3a 58%, #9a1830);
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-family: var(--display);
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  border: 2px solid #ffffff;
   box-shadow: 0 10px 24px rgba(196, 30, 58, 0.24);
+}
+.hero-bolt {
+  width: 30px;
+  height: 30px;
+  display: block;
+  fill: #ffffff;
 }
 .eyebrow {
   margin: 0 0 4px;
@@ -773,7 +777,8 @@ mark { background: #fde8eb; color: inherit; padding: 0 2px; }
   .hero h2 { max-width: none; }
   .mark-wrap { width: 132px; height: 60px; }
   .hero-cape { width: 132px; height: 60px; left: 0; top: 0; }
-  .mark { width: 48px; height: 48px; margin-left: 2px; margin-top: 6px; border-radius: 14px; }
+  .mark { width: 48px; height: 48px; margin-left: 2px; margin-top: 6px; }
+  .hero-bolt { width: 26px; height: 26px; }
   .bar-chart {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
   }

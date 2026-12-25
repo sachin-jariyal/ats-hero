@@ -173,7 +173,11 @@ please join us we're you'll we'll our
             <path class="cape-fold" d="M34 36c38 2 80 6 118 0"/>
             <path class="cape-fold" d="M38 50c34 8 74 8 110-2"/>
           </svg>
-          <div class="mark">AH</div>
+          <div class="mark">
+            <svg class="hero-bolt" viewBox="0 0 32 32" focusable="false">
+              <path d="M19.2 1.6 8.4 16.1h6.3L11.2 30.4 24.6 13.8h-6.5L22.8 1.6z"/>
+            </svg>
+          </div>
         </div>
         <div>
           <p class="eyebrow">Browser-only match desk</p>
