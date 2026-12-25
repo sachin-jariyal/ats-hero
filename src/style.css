@@ -304,14 +304,30 @@ textarea {
 .score-card.is-short p { color: #f0a15a; }
 .score-card.is-ready p { color: #9ddeb8; }
 
-.bar-chart, .compare-chart { display: grid; gap: 12px; }
+.bar-chart, .compare-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+.compare-chart {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
 .bar-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 10px;
   align-items: center;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #fbf6ec;
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
-.bar-row span { color: var(--muted); font-size: 0.92rem; }
+.bar-row span {
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
 .bar-row strong {
   min-width: 2.2rem;
   text-align: right;
@@ -330,6 +346,7 @@ textarea {
   border-radius: 99px;
 }
 .compare-legend {
+  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 0.85rem;
   display: flex;
@@ -344,22 +361,24 @@ textarea {
 .compare-row {
   display: grid;
   gap: 6px;
+  min-width: 0;
   padding: 10px 12px;
   background: #fbf6ec;
   border: 1px solid var(--line);
   border-radius: 16px;
 }
-.compare-row > span { font-weight: 700; }
-.compare-bars { display: grid; gap: 6px; }
+.compare-row > span { font-weight: 700; overflow-wrap: anywhere; }
+.compare-bars { display: grid; gap: 8px; min-width: 0; }
 .compare-line {
   display: grid;
-  grid-template-columns: 6.4rem minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
 }
 .compare-line em { font-style: normal; color: var(--muted); font-size: 0.8rem; }
 .compare-bars i {
   display: block;
+  max-width: 100%;
   height: 10px;
   border-radius: 99px;
   min-width: 4px;
@@ -467,6 +486,11 @@ mark { background: #f8e2cf; color: inherit; padding: 0 2px; }
   .hero, .panel, .score-card, .section-card, .block { padding: 16px; }
   .hero h2 { max-width: none; padding-right: 0; }
   .hero::after { display: none; }
-  .compare-line { grid-template-columns: 5.4rem minmax(0, 1fr); }
+  .bar-chart {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  }
+  .compare-chart {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  }
   .btn.copper { width: 100%; }
 }
