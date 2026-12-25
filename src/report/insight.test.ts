@@ -13,10 +13,11 @@ describe("hero score insights", () => {
     expect(heroMeterState(null, true, true).value).toBe("Ready");
   });
 
-  it("puts the generated match score in the scored state", () => {
+  it("puts the generated Scan in the scored state", () => {
     const state = heroMeterState(report, true, true);
     expect(state.kind).toBe("scored");
     if (state.kind !== "scored") return;
+    expect(state.kicker).toBe("Scan");
     expect(state.value).toBe(String(report.overall));
     expect(state.score).toBe(report.overall);
   });

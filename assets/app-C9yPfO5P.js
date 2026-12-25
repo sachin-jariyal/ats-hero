@@ -166,7 +166,15 @@ please join us we're you'll we'll our
   <div class="shell">
     <header class="top">
       <div class="brand">
-        <div class="mark" aria-hidden="true">AH</div>
+        <div class="mark-wrap" aria-hidden="true">
+          <svg class="hero-cape" viewBox="0 0 96 86" focusable="false">
+            <path class="cape-body" d="M22 10c8-6 44-6 52 0 6 4 10 8 14 10 4 18 8 38 4 66-12-10-22-8-30 6-8-12-18-14-30-6-8-14-18-16-30-6-4-28 0-48 4-66 4-2 8-6 16-4z"/>
+            <path class="cape-fold" d="M48 12c2 18 0 40-2 66"/>
+            <path class="cape-fold" d="M30 14c-6 18-8 38-6 60"/>
+            <path class="cape-fold" d="M66 14c6 18 8 38 6 60"/>
+          </svg>
+          <div class="mark">AH</div>
+        </div>
         <div>
           <p class="eyebrow">Browser-only match desk</p>
           <h1>ATS Hero</h1>
@@ -232,7 +240,7 @@ please join us we're you'll we'll our
   </div>
 `;var Ex=document.querySelector(`#resume-text`),e5=document.querySelector(`#job-text`),t5=document.querySelector(`#status`),n5=document.querySelector(`#report`),r5=document.querySelector(`#file`),i5=document.querySelector(`#drop`),a5=document.querySelector(`#hero-meter`);async function o5(e){v5(`Reading file…`);try{yx=await _8(e),Ex.value=yx.text,bx=!1,_5(),v5(`Loaded ${e.name}`),p5()}catch(e){yx=null,v5(e instanceof Error?e.message:`That file could not be read.`),p5()}}function s5(e){let t=e5.value.trim(),n=Ex.value.trim();if(!n&&!yx){v5(`Add a resume by uploading a file or pasting text.`),n5.classList.remove(`on`);return}if(!t){v5(`Paste a job description to score the match.`),n5.classList.remove(`on`);return}if(n.length<40){v5(`The resume text is too short to score. Paste more of the resume.`);return}if(t.length<40){v5(`The job description is too short to score. Paste more of the posting.`);return}let r=yx&&yx.text===n?yx:v8(n);Cx=sx(r.text,t,r.layout,Sx),e?.keepView||(wx=null,Tx={hard:px(Cx.hardSkills),soft:px(Cx.softSkills),keywords:px(Cx.keywords)}),l5(Cx),p5(),v5(``),e?.keepView||n5.scrollIntoView({behavior:`smooth`,block:`start`})}function c5(){if(!Cx)return;let e=window.scrollY;l5(Cx),window.scrollTo(0,e)}function l5(e){let t=e.checks.filter(e=>e.status===`pass`).length,n=e.checks.filter(e=>e.status===`warn`).length,r=e.checks.filter(e=>e.status===`fail`).length,i=fx(e.hardSkills),a=fx(e.softSkills),o=fx(e.keywords),s=function(e){let t=new Set;return e.fixes.map(n=>({id:function(e,t){let n=e,r=2;for(;t.has(n);)n=`${e}-${r}`,r+=1;return t.add(n),n}(function(e,t){for(let n of t.hardSkills)if(!n.found&&e===mx(`hard`,n))return gx(`hard`,n.name);for(let n of t.softSkills)if(!n.found&&e===mx(`soft`,n))return gx(`soft`,n.name);for(let n of t.keywords)if(!n.found&&e===mx(`keywords`,n))return gx(`keywords`,n.name);if(t.title.fix&&e===t.title.fix)return`fix-title`;if(t.education.fix&&e===t.education.fix)return`fix-education`;if(t.experience.fix&&e===t.experience.fix)return`fix-experience`;for(let n of t.checks)if(e===`${n.title}: ${n.fix}`)return`fix-check-${dx(n.id)}`;return`fix-${dx(e).slice(0,48)}`}(n,e),t),text:n}))}(e),c=n+r;n5.classList.add(`on`),n5.innerHTML=`
     <div class="report-head" id="overview">
-      <p class="eyebrow">Match report</p>
+      <p class="eyebrow">Scan report</p>
       <h2>How this resume reads against this job</h2>
       <p>Jump to a section, filter skills, and open the fix for any gap. Every suggestion stays free and fully visible.</p>
     </div>
@@ -250,10 +258,10 @@ please join us we're you'll we'll our
 
     <div class="scoreboard">
       <div class="score-card ${e.overall>=e.target?`is-ready`:`is-short`}">
-        <h3>Overall match</h3>
-        ${function(e,t){let n=Math.PI*54,r=Math.max(0,Math.min(100,e))/100,i=Math.PI*(1-t/100),a=70+Math.cos(i)*54,o=78-Math.sin(i)*54;return`<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Overall match ${e} out of 100">
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#24352c" stroke-width="14" stroke-linecap="round"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f0a15a" stroke-width="14" stroke-linecap="round"
+        <h3>Scan</h3>
+        ${function(e,t){let n=Math.PI*54,r=Math.max(0,Math.min(100,e))/100,i=Math.PI*(1-t/100),a=70+Math.cos(i)*54,o=78-Math.sin(i)*54;return`<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Scan ${e} out of 100">
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f3d5d9" stroke-width="14" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c41e3a" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${n}" stroke-dashoffset="${n*(1-r)}"></path>
     <line class="gauge-tick" x1="${a.toFixed(1)}" y1="${o.toFixed(1)}" x2="${(70+Math.cos(i)*68).toFixed(1)}" y2="${(78-Math.sin(i)*68).toFixed(1)}"></line>
     <text x="70" y="66" text-anchor="middle" class="gauge-score">${e}</text>
@@ -287,7 +295,7 @@ please join us we're you'll we'll our
 
     <details class="block how-block">
       <summary>How this score works</summary>
-      <p class="how">The overall match score is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
+      <p class="how">The Scan is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
     </details>
 
     ${d5(`hard`,`hard-skills`,`Hard skills`,e.hardSkills,s,`Bars compare how often each skill appears in the job and on the resume.`)}
@@ -395,8 +403,8 @@ please join us we're you'll we'll our
     <p>${$(t)}</p>
     ${n?`<p class="fix">${$(n)}</p>
            <div class="skill-actions"><button class="chip-btn copper" type="button" data-jump="${r}">See fix</button></div>`:``}
-  </article>`}function p5(){let e=function(e,t,n){return e?{kind:`scored`,kicker:`Match score`,value:String(e.overall),note:e.overall>=e.target?`At target ${e.target}`:`Target ${e.target}`,score:e.overall,insights:function(e){let t=fx(e.hardSkills),n=e.checks.filter(e=>e.status!==`pass`).length,r=function(e){let t=e.sections.filter(e=>e.score!=null);return t.length?t.reduce((e,t)=>(t.score??100)<(e.score??100)?t:e):null}(e),i=[{id:`hard-skills`,label:`Hard skills`,detail:`${t.found} found · ${t.missing} missing`,jump:`hard-skills`},{id:`parseability`,label:`Parseability`,detail:`${e.parseScore} · ${n} to review`,jump:`parseability`}];return r&&i.push({id:`weakest`,label:`Weakest section`,detail:`${r.label} · ${r.score}`,jump:function(e){return _x[e]??`overview`}(r.id)}),i}(e)}:t||n?{kind:`ready`,kicker:`Ready to score`,value:`Ready`,note:t&&n?`Press Score this match`:`Add the missing text`,hint:`This ring fills with the match score after you score a resume against a job.`}:{kind:`empty`,kicker:`No score yet`,value:`—`,note:`Waiting for a scan`,hint:`Add a resume and a job. The match score and a short insight will appear here.`}}(Cx,!!Ex.value.trim(),!!e5.value.trim()),t=e.kind===`scored`?Math.max(0,Math.min(100,e.score))/100:0,n=2*Math.PI*86;a5.dataset.state=e.kind,a5.innerHTML=`
-    <div class="hero-ring" role="img" aria-label="${e.kind===`scored`?`Match score ${e.value} out of 100`:e.kicker}">
+  </article>`}function p5(){let e=function(e,t,n){return e?{kind:`scored`,kicker:`Scan`,value:String(e.overall),note:e.overall>=e.target?`At target ${e.target}`:`Target ${e.target}`,score:e.overall,insights:function(e){let t=fx(e.hardSkills),n=e.checks.filter(e=>e.status!==`pass`).length,r=function(e){let t=e.sections.filter(e=>e.score!=null);return t.length?t.reduce((e,t)=>(t.score??100)<(e.score??100)?t:e):null}(e),i=[{id:`hard-skills`,label:`Hard skills`,detail:`${t.found} found · ${t.missing} missing`,jump:`hard-skills`},{id:`parseability`,label:`Parseability`,detail:`${e.parseScore} · ${n} to review`,jump:`parseability`}];return r&&i.push({id:`weakest`,label:`Weakest section`,detail:`${r.label} · ${r.score}`,jump:function(e){return _x[e]??`overview`}(r.id)}),i}(e)}:t||n?{kind:`ready`,kicker:`Ready to score`,value:`Ready`,note:t&&n?`Press Score this match`:`Add the missing text`,hint:`This ring fills with the Scan after you score a resume against a job.`}:{kind:`empty`,kicker:`No score yet`,value:`—`,note:`Waiting for a scan`,hint:`Add a resume and a job. The Scan and a short insight will appear here.`}}(Cx,!!Ex.value.trim(),!!e5.value.trim()),t=e.kind===`scored`?Math.max(0,Math.min(100,e.score))/100:0,n=2*Math.PI*86;a5.dataset.state=e.kind,a5.innerHTML=`
+    <div class="hero-ring" role="img" aria-label="${e.kind===`scored`?`Scan ${e.value} out of 100`:e.kicker}">
       <svg viewBox="0 0 220 220" aria-hidden="true">
         <circle class="hero-ring-track" cx="110" cy="110" r="86"></circle>
         <circle class="hero-ring-fill" cx="110" cy="110" r="86"

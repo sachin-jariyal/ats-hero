@@ -79,7 +79,7 @@ export function heroMeterState(
   if (report) {
     return {
       kind: "scored",
-      kicker: "Match score",
+      kicker: "Scan",
       value: String(report.overall),
       note: report.overall >= report.target ? `At target ${report.target}` : `Target ${report.target}`,
       score: report.overall,
@@ -92,7 +92,7 @@ export function heroMeterState(
       kicker: "Ready to score",
       value: "Ready",
       note: resumeReady && jobReady ? "Press Score this match" : "Add the missing text",
-      hint: "This ring fills with the match score after you score a resume against a job.",
+      hint: "This ring fills with the Scan after you score a resume against a job.",
     };
   }
   return {
@@ -100,6 +100,6 @@ export function heroMeterState(
     kicker: "No score yet",
     value: "—",
     note: "Waiting for a scan",
-    hint: "Add a resume and a job. The match score and a short insight will appear here.",
+    hint: "Add a resume and a job. The Scan and a short insight will appear here.",
   };
 }

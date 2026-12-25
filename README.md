@@ -30,4 +30,4 @@ cp dist/favicon.svg favicon.svg
 
 ## Scoring
 
-The overall match score weights hard skills most heavily, then job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. ATS parseability is reported as its own score. Results are shown as charts, and every gap includes a visible fix. There is no signup or paywall.
+The Scan weights hard skills most heavily, then job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. ATS parseability is reported as its own score. Results are shown as charts, and every gap includes a visible fix. There is no signup or paywall.
