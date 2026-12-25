@@ -35,7 +35,15 @@ app.innerHTML = `
   <div class="shell">
     <header class="top">
       <div class="brand">
-        <div class="mark" aria-hidden="true">AH</div>
+        <div class="mark-wrap" aria-hidden="true">
+          <svg class="hero-cape" viewBox="0 0 96 86" focusable="false">
+            <path class="cape-body" d="M22 10c8-6 44-6 52 0 6 4 10 8 14 10 4 18 8 38 4 66-12-10-22-8-30 6-8-12-18-14-30-6-8-14-18-16-30-6-4-28 0-48 4-66 4-2 8-6 16-4z"/>
+            <path class="cape-fold" d="M48 12c2 18 0 40-2 66"/>
+            <path class="cape-fold" d="M30 14c-6 18-8 38-6 60"/>
+            <path class="cape-fold" d="M66 14c6 18 8 38 6 60"/>
+          </svg>
+          <div class="mark">AH</div>
+        </div>
         <div>
           <p class="eyebrow">Browser-only match desk</p>
           <h1>ATS Hero</h1>
@@ -307,7 +315,7 @@ function renderReport(report: ScanReport) {
   reportEl.classList.add("on");
   reportEl.innerHTML = `
     <div class="report-head" id="overview">
-      <p class="eyebrow">Match report</p>
+      <p class="eyebrow">Scan report</p>
       <h2>How this resume reads against this job</h2>
       <p>Jump to a section, filter skills, and open the fix for any gap. Every suggestion stays free and fully visible.</p>
     </div>
@@ -325,7 +333,7 @@ function renderReport(report: ScanReport) {
 
     <div class="scoreboard">
       <div class="score-card ${report.overall >= report.target ? "is-ready" : "is-short"}">
-        <h3>Overall match</h3>
+        <h3>Scan</h3>
         ${gaugeChart(report.overall, report.target)}
         <p>${report.overall >= report.target ? "At or above the 75 target." : "Below the 75 target for this posting."}</p>
       </div>
@@ -339,7 +347,7 @@ function renderReport(report: ScanReport) {
 
     <details class="block how-block">
       <summary>How this score works</summary>
-      <p class="how">The overall match score is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
+      <p class="how">The Scan is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
     </details>
 
     ${skillSection("hard", "hard-skills", "Hard skills", report.hardSkills, fixes, "Bars compare how often each skill appears in the job and on the resume.")}
@@ -574,7 +582,7 @@ function renderHeroMeter() {
   heroMeter.dataset.state = state.kind;
   heroMeter.innerHTML = `
     <div class="hero-ring" role="img" aria-label="${
-      state.kind === "scored" ? `Match score ${state.value} out of 100` : state.kicker
+      state.kind === "scored" ? `Scan ${state.value} out of 100` : state.kicker
     }">
       <svg viewBox="0 0 220 220" aria-hidden="true">
         <circle class="hero-ring-track" cx="110" cy="110" r="${radius}"></circle>
@@ -641,9 +649,9 @@ function gaugeChart(score: number, target: number): string {
   const angle = Math.PI * (1 - target / 100);
   const tickX = 70 + Math.cos(angle) * 54;
   const tickY = 78 - Math.sin(angle) * 54;
-  return `<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Overall match ${score} out of 100">
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#24352c" stroke-width="14" stroke-linecap="round"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f0a15a" stroke-width="14" stroke-linecap="round"
+  return `<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Scan ${score} out of 100">
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f3d5d9" stroke-width="14" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c41e3a" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - filled)}"></path>
     <line class="gauge-tick" x1="${tickX.toFixed(1)}" y1="${tickY.toFixed(1)}" x2="${(70 + Math.cos(angle) * 68).toFixed(1)}" y2="${(78 - Math.sin(angle) * 68).toFixed(1)}"></line>
     <text x="70" y="66" text-anchor="middle" class="gauge-score">${score}</text>
