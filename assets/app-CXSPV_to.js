@@ -169,13 +169,15 @@ please join us we're you'll we'll our
         <div class="mark-wrap" aria-hidden="true">
           <svg class="hero-cape" viewBox="0 0 168 72" focusable="false">
             <path class="cape-body" d="M20 26c4-14 22-20 40-16 10-8 24-8 34-2 24-8 50-2 68 10-8 4-8 8 0 12-10 4-10 8 0 12-8 6-22 12-40 10-18 8-36 10-52 2-16 4-32-2-40-14-6-8-8-8-10-14z"/>
+            <path class="cape-gold" d="M20 26c4-14 22-20 40-16 10-8 24-8 34-2 24-8 50-2 68 10-8 4-8 8 0 12-10 4-10 8 0 12-8 6-22 12-40 10-18 8-36 10-52 2-16 4-32-2-40-14-6-8-8-8-10-14z"/>
             <path class="cape-fold" d="M40 22c32-6 70-2 110 10"/>
             <path class="cape-fold" d="M34 36c38 2 80 6 118 0"/>
             <path class="cape-fold" d="M38 50c34 8 74 8 110-2"/>
           </svg>
           <div class="mark">
             <svg class="hero-bolt" viewBox="0 0 32 32" focusable="false">
-              <path d="M19.2 1.6 8.4 16.1h6.3L11.2 30.4 24.6 13.8h-6.5L22.8 1.6z"/>
+              <path class="bolt-body" d="M9.4 2.8h11.6L16.2 13.2h8.8L11.4 29.6l3.6-12.4H7.6z"/>
+              <path class="bolt-shine" d="M11.4 4.6h6.4L14.6 12.4h3.4L12.2 23.2l1.8-8.2h-3.8z"/>
             </svg>
           </div>
         </div>
