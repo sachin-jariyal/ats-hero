@@ -15,6 +15,7 @@ import {
   type SkillFilter,
   type SkillGroup,
 } from "./report/helpers";
+import { heroMeterState } from "./report/insight";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
@@ -45,14 +46,17 @@ app.innerHTML = `
     </header>
 
     <section class="hero">
-      <p class="eyebrow">Scan flow</p>
-      <h2>See the match before an employer’s screener does.</h2>
-      <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
-      <ol class="steps">
-        <li><strong>1</strong><span><b>Add the resume</b><small>File or pasted text</small></span></li>
-        <li><strong>2</strong><span><b>Paste the job</b><small>Include the title</small></span></li>
-        <li><strong>3</strong><span><b>Read the report</b><small>Charts and every fix</small></span></li>
-      </ol>
+      <div class="hero-copy">
+        <p class="eyebrow">Scan flow</p>
+        <h2>See the match before an employer’s screener does.</h2>
+        <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
+        <ol class="steps">
+          <li><strong>1</strong><span><b>Add the resume</b><small>File or pasted text</small></span></li>
+          <li><strong>2</strong><span><b>Paste the job</b><small>Include the title</small></span></li>
+          <li><strong>3</strong><span><b>Read the report</b><small>Charts and every fix</small></span></li>
+        </ol>
+      </div>
+      <aside class="hero-meter" id="hero-meter" aria-live="polite"></aside>
     </section>
 
     <div class="grid">
@@ -103,6 +107,9 @@ const statusEl = document.querySelector<HTMLParagraphElement>("#status")!;
 const reportEl = document.querySelector<HTMLElement>("#report")!;
 const fileInput = document.querySelector<HTMLInputElement>("#file")!;
 const drop = document.querySelector<HTMLDivElement>("#drop")!;
+const heroMeter = document.querySelector<HTMLElement>("#hero-meter")!;
+
+renderHeroMeter();
 
 document.querySelector("#pick-file")!.addEventListener("click", () => fileInput.click());
 document.querySelector("#sample-resume")!.addEventListener("click", () => {
@@ -111,12 +118,14 @@ document.querySelector("#sample-resume")!.addEventListener("click", () => {
   resumeSample = true;
   setSampleFlags();
   setStatus("");
+  renderHeroMeter();
 });
 document.querySelector("#sample-job")!.addEventListener("click", () => {
   jobText.value = SAMPLE_JOB;
   jobSample = true;
   setSampleFlags();
   setStatus("");
+  renderHeroMeter();
 });
 document.querySelector("#sample-both")!.addEventListener("click", () => {
   resumeText.value = SAMPLE_RESUME;
@@ -142,6 +151,7 @@ document.querySelector("#clear")!.addEventListener("click", () => {
   fileInput.value = "";
   setSampleFlags();
   setStatus("");
+  renderHeroMeter();
 });
 document.querySelector("#scan")!.addEventListener("click", () => runScan());
 
@@ -149,10 +159,12 @@ resumeText.addEventListener("input", () => {
   resumeSample = false;
   resume = resumeText.value.trim() ? parsePastedResume(resumeText.value) : null;
   setSampleFlags();
+  renderHeroMeter();
 });
 jobText.addEventListener("input", () => {
   jobSample = false;
   setSampleFlags();
+  renderHeroMeter();
 });
 
 fileInput.addEventListener("change", () => {
@@ -229,9 +241,11 @@ async function handleFile(file: File) {
     resumeSample = false;
     setSampleFlags();
     setStatus(`Loaded ${file.name}`);
+    renderHeroMeter();
   } catch (error) {
     resume = null;
     setStatus(error instanceof Error ? error.message : "That file could not be read.");
+    renderHeroMeter();
   }
 }
 
@@ -268,6 +282,7 @@ function runScan(options?: { keepView?: boolean }) {
     };
   }
   renderReport(lastReport);
+  renderHeroMeter();
   setStatus("");
   if (!options?.keepView) reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -551,6 +566,62 @@ function parseCheck(check: AtsCheck): string {
   </article>`;
 }
 
+function renderHeroMeter() {
+  const state = heroMeterState(lastReport, Boolean(resumeText.value.trim()), Boolean(jobText.value.trim()));
+  const filled = state.kind === "scored" ? Math.max(0, Math.min(100, state.score)) / 100 : 0;
+  const radius = 86;
+  const circumference = 2 * Math.PI * radius;
+  heroMeter.dataset.state = state.kind;
+  heroMeter.innerHTML = `
+    <div class="hero-ring" role="img" aria-label="${
+      state.kind === "scored" ? `Match score ${state.value} out of 100` : state.kicker
+    }">
+      <svg viewBox="0 0 220 220" aria-hidden="true">
+        <circle class="hero-ring-track" cx="110" cy="110" r="${radius}"></circle>
+        <circle class="hero-ring-fill" cx="110" cy="110" r="${radius}"
+          stroke-dasharray="${circumference.toFixed(2)}"
+          stroke-dashoffset="${(circumference * (1 - filled)).toFixed(2)}"></circle>
+      </svg>
+      <div class="hero-ring-copy">
+        <p class="hero-ring-kicker">${escapeHtml(state.kicker)}</p>
+        <strong>${escapeHtml(state.value)}</strong>
+        <small>${escapeHtml(state.note)}</small>
+      </div>
+    </div>
+    ${
+      state.kind === "scored"
+        ? `<div class="hero-insights" aria-label="Resume insights">
+            ${state.insights
+              .map(
+                (insight) => `<button class="hero-insight" type="button" data-jump="${escapeHtml(insight.jump)}" aria-label="${escapeHtml(`${insight.label}: ${insight.detail}. Jump to that report section.`)}">
+                  <span>${escapeHtml(insight.label)}</span>
+                  <b>${escapeHtml(insight.detail)}</b>
+                </button>`,
+              )
+              .join("")}
+          </div>`
+        : `<p class="hero-meter-hint">${escapeHtml(state.hint)}</p>`
+    }
+  `;
+}
+
+heroMeter.addEventListener("click", (event) => {
+  const target = (event.target as HTMLElement).closest<HTMLElement>("[data-jump]");
+  if (!target || !heroMeter.contains(target) || !target.dataset.jump) return;
+  jumpToReport(target.dataset.jump);
+});
+heroMeter.addEventListener("mouseover", (event) => {
+  const target = (event.target as HTMLElement).closest<HTMLElement>("[data-jump]");
+  if (!target || !heroMeter.contains(target) || !target.dataset.jump) return;
+  if (event.relatedTarget instanceof Node && target.contains(event.relatedTarget)) return;
+  jumpToReport(target.dataset.jump);
+});
+
+function jumpToReport(id: string) {
+  if (!reportEl.classList.contains("on")) return;
+  jumpTo(id);
+}
+
 function jumpTo(id: string) {
   const node = document.getElementById(id);
   if (!node) {
@@ -559,7 +630,8 @@ function jumpTo(id: string) {
   }
   reportEl.querySelectorAll(".is-target").forEach((item) => item.classList.remove("is-target"));
   node.classList.add("is-target");
-  node.scrollIntoView({ behavior: "smooth", block: "center" });
+  const alignStart = node.classList.contains("block") || node.id === "overview";
+  node.scrollIntoView({ behavior: "smooth", block: alignStart ? "start" : "center" });
 }
 
 function gaugeChart(score: number, target: number): string {
