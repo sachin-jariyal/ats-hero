@@ -167,13 +167,17 @@ please join us we're you'll we'll our
     <header class="top">
       <div class="brand">
         <div class="mark-wrap" aria-hidden="true">
-          <svg class="hero-cape" viewBox="0 0 96 86" focusable="false">
-            <path class="cape-body" d="M22 10c8-6 44-6 52 0 6 4 10 8 14 10 4 18 8 38 4 66-12-10-22-8-30 6-8-12-18-14-30-6-8-14-18-16-30-6-4-28 0-48 4-66 4-2 8-6 16-4z"/>
-            <path class="cape-fold" d="M48 12c2 18 0 40-2 66"/>
-            <path class="cape-fold" d="M30 14c-6 18-8 38-6 60"/>
-            <path class="cape-fold" d="M66 14c6 18 8 38 6 60"/>
+          <svg class="hero-cape" viewBox="0 0 168 72" focusable="false">
+            <path class="cape-body" d="M20 26c4-14 22-20 40-16 10-8 24-8 34-2 24-8 50-2 68 10-8 4-8 8 0 12-10 4-10 8 0 12-8 6-22 12-40 10-18 8-36 10-52 2-16 4-32-2-40-14-6-8-8-8-10-14z"/>
+            <path class="cape-fold" d="M40 22c32-6 70-2 110 10"/>
+            <path class="cape-fold" d="M34 36c38 2 80 6 118 0"/>
+            <path class="cape-fold" d="M38 50c34 8 74 8 110-2"/>
           </svg>
-          <div class="mark">AH</div>
+          <div class="mark">
+            <svg class="hero-bolt" viewBox="0 0 32 32" focusable="false">
+              <path d="M19.2 1.6 8.4 16.1h6.3L11.2 30.4 24.6 13.8h-6.5L22.8 1.6z"/>
+            </svg>
+          </div>
         </div>
         <div>
           <p class="eyebrow">Browser-only match desk</p>
@@ -260,8 +264,8 @@ please join us we're you'll we'll our
       <div class="score-card ${e.overall>=e.target?`is-ready`:`is-short`}">
         <h3>Scan</h3>
         ${function(e,t){let n=Math.PI*54,r=Math.max(0,Math.min(100,e))/100,i=Math.PI*(1-t/100),a=70+Math.cos(i)*54,o=78-Math.sin(i)*54;return`<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Scan ${e} out of 100">
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f3d5d9" stroke-width="14" stroke-linecap="round"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c41e3a" stroke-width="14" stroke-linecap="round"
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="14" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${n}" stroke-dashoffset="${n*(1-r)}"></path>
     <line class="gauge-tick" x1="${a.toFixed(1)}" y1="${o.toFixed(1)}" x2="${(70+Math.cos(i)*68).toFixed(1)}" y2="${(78-Math.sin(i)*68).toFixed(1)}"></line>
     <text x="70" y="66" text-anchor="middle" class="gauge-score">${e}</text>
