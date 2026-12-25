@@ -17,8 +17,9 @@ app.innerHTML = `
   <div class="shell">
     <header class="top">
       <div class="brand">
-        <div class="mark">A</div>
+        <div class="mark" aria-hidden="true">AH</div>
         <div>
+          <p class="eyebrow">Browser-only match desk</p>
           <h1>ATS Hero</h1>
           <p>Free resume ATS score checker</p>
         </div>
@@ -27,12 +28,13 @@ app.innerHTML = `
     </header>
 
     <section class="hero">
-      <h2>See how this resume matches this job.</h2>
+      <p class="eyebrow">Scan flow</p>
+      <h2>See the match before an employer’s screener does.</h2>
       <p class="lede">Upload a PDF, DOCX, or text resume, or paste the text. Paste the job description. ATS Hero compares skills, keywords, title, education, experience, and ATS parseability, then lists every fix in full.</p>
       <ol class="steps">
-        <li><strong>1</strong><span>Add the resume</span></li>
-        <li><strong>2</strong><span>Paste the job</span></li>
-        <li><strong>3</strong><span>Read the charts and fixes</span></li>
+        <li><strong>1</strong><span><b>Add the resume</b><small>File or pasted text</small></span></li>
+        <li><strong>2</strong><span><b>Paste the job</b><small>Include the title</small></span></li>
+        <li><strong>3</strong><span><b>Read the report</b><small>Charts and every fix</small></span></li>
       </ol>
     </section>
 
@@ -71,7 +73,7 @@ app.innerHTML = `
     <div class="actions">
       <button class="btn copper" type="button" id="scan">3 · Score this match</button>
       <button class="btn secondary" type="button" id="sample-both">Try both samples</button>
-      <button class="btn secondary" type="button" id="clear">Clear</button>
+      <button class="btn ghost" type="button" id="clear">Clear</button>
     </div>
 
     <section class="report" id="report"></section>
@@ -210,11 +212,12 @@ function renderReport(report: ScanReport) {
   reportEl.classList.add("on");
   reportEl.innerHTML = `
     <div class="report-head">
-      <h2>Match report</h2>
+      <p class="eyebrow">Match report</p>
+      <h2>How this resume reads against this job</h2>
       <p>Charts compare this resume with this job. Every fix below is free and fully visible.</p>
     </div>
     <div class="scoreboard">
-      <div class="score-card">
+      <div class="score-card ${report.overall >= report.target ? "is-ready" : "is-short"}">
         <h3>Overall match</h3>
         ${gaugeChart(report.overall, report.target)}
         <p>${report.overall >= report.target ? "At or above the 75 target." : "Below the 75 target for this posting."}</p>
@@ -315,15 +318,16 @@ function gaugeChart(score: number, target: number): string {
   const radius = 54;
   const circumference = Math.PI * radius;
   const filled = Math.max(0, Math.min(100, score)) / 100;
-  const targetOffset = circumference * (1 - target / 100);
-  return `<svg class="gauge" viewBox="0 0 140 92" role="img" aria-label="Overall match ${score} out of 100">
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#eadfce" stroke-width="12" stroke-linecap="round"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#c45c26" stroke-width="12" stroke-linecap="round"
+  const angle = Math.PI * (1 - target / 100);
+  const tickX = 70 + Math.cos(angle) * 54;
+  const tickY = 78 - Math.sin(angle) * 54;
+  return `<svg class="gauge" viewBox="0 0 140 96" role="img" aria-label="Overall match ${score} out of 100">
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#24352c" stroke-width="14" stroke-linecap="round"></path>
+    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#f0a15a" stroke-width="14" stroke-linecap="round"
       stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - filled)}"></path>
-    <path d="M16 78 A54 54 0 0 1 124 78" fill="none" stroke="#1b3a2f" stroke-width="2"
-      stroke-dasharray="2 ${circumference}" stroke-dashoffset="${targetOffset}"></path>
-    <text x="70" y="68" text-anchor="middle" class="gauge-score">${score}</text>
-    <text x="70" y="86" text-anchor="middle" class="gauge-label">target ${target}</text>
+    <line class="gauge-tick" x1="${tickX.toFixed(1)}" y1="${tickY.toFixed(1)}" x2="${(70 + Math.cos(angle) * 68).toFixed(1)}" y2="${(78 - Math.sin(angle) * 68).toFixed(1)}"></line>
+    <text x="70" y="66" text-anchor="middle" class="gauge-score">${score}</text>
+    <text x="70" y="88" text-anchor="middle" class="gauge-label">target ${target}</text>
   </svg>`;
 }
 
@@ -347,7 +351,7 @@ function compareChart(skills: SkillHit[]): string {
   if (!skills.length) return "";
   const max = Math.max(1, ...skills.map((skill) => Math.max(skill.jdCount, skill.resumeCount)));
   return `<div class="compare-chart" role="img" aria-label="Job and resume frequency">
-    <div class="compare-legend"><span class="job"></span> Job <span class="resume"></span> Resume</div>
+    <div class="compare-legend"><span class="job"></span> Job frequency <span class="resume"></span> Resume frequency</div>
     ${skills
       .map((skill) => {
         const jobWidth = Math.round((skill.jdCount / max) * 100);
