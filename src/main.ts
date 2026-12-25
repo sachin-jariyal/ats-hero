@@ -2,7 +2,19 @@ import "./style.css";
 import { SAMPLE_JOB, SAMPLE_RESUME } from "./data/samples";
 import { parsePastedResume, parseResumeFile } from "./parse/resume";
 import { scoreResume } from "./analyze/score";
-import type { ParsedResume, ScanReport, SkillHit } from "./types";
+import type { AtsCheck, ParsedResume, ScanReport, SkillHit } from "./types";
+import {
+  countByStatus,
+  defaultSkillFilter,
+  filterSkills,
+  findListedFixId,
+  listedFixes,
+  skillDomId,
+  skillFixText,
+  slugify,
+  type SkillFilter,
+  type SkillGroup,
+} from "./report/helpers";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
@@ -12,6 +24,11 @@ let jobSample = false;
 let excluded: string[] = [];
 let lastReport: ScanReport | null = null;
 let selectedTerm: string | null = null;
+let skillFilters: Record<SkillGroup, SkillFilter> = {
+  hard: "missing",
+  soft: "missing",
+  keywords: "missing",
+};
 
 app.innerHTML = `
   <div class="shell">
@@ -160,6 +177,50 @@ drop.addEventListener("drop", (event) => {
   if (file) void handleFile(file);
 });
 
+reportEl.addEventListener("click", (event) => {
+  const target = (event.target as HTMLElement).closest<HTMLElement>("button, a");
+  if (!target || !reportEl.contains(target)) return;
+
+  if (target.dataset.filterGroup && target.dataset.filter) {
+    const group = target.dataset.filterGroup as SkillGroup;
+    skillFilters[group] = target.dataset.filter as SkillFilter;
+    rerenderReport();
+    return;
+  }
+
+  if (target.dataset.exclude) {
+    const name = target.dataset.exclude;
+    if (!excluded.includes(name)) excluded.push(name);
+    if (selectedTerm === name) selectedTerm = null;
+    runScan({ keepView: true });
+    return;
+  }
+
+  if (target.dataset.restore) {
+    excluded = excluded.filter((item) => item !== target.dataset.restore);
+    runScan({ keepView: true });
+    return;
+  }
+
+  if (target.dataset.restoreAll !== undefined) {
+    excluded = [];
+    runScan({ keepView: true });
+    return;
+  }
+
+  if (target.dataset.term) {
+    selectedTerm = target.dataset.term;
+    rerenderReport();
+    document.querySelector("#keyword-context")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  if (target.dataset.jump) {
+    event.preventDefault();
+    jumpTo(target.dataset.jump);
+  }
+});
+
 async function handleFile(file: File) {
   setStatus("Reading file…");
   try {
@@ -174,7 +235,7 @@ async function handleFile(file: File) {
   }
 }
 
-function runScan() {
+function runScan(options?: { keepView?: boolean }) {
   const job = jobText.value.trim();
   const pasted = resumeText.value.trim();
   if (!pasted && !resume) {
@@ -198,24 +259,55 @@ function runScan() {
 
   const parsed = resume && resume.text === pasted ? resume : parsePastedResume(pasted);
   lastReport = scoreResume(parsed.text, job, parsed.layout, excluded);
-  selectedTerm = null;
+  if (!options?.keepView) {
+    selectedTerm = null;
+    skillFilters = {
+      hard: defaultSkillFilter(lastReport.hardSkills),
+      soft: defaultSkillFilter(lastReport.softSkills),
+      keywords: defaultSkillFilter(lastReport.keywords),
+    };
+  }
   renderReport(lastReport);
   setStatus("");
-  reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!options?.keepView) reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function rerenderReport() {
+  if (!lastReport) return;
+  const y = window.scrollY;
+  renderReport(lastReport);
+  window.scrollTo(0, y);
 }
 
 function renderReport(report: ScanReport) {
-  const missingHard = report.hardSkills.filter((skill) => !skill.found);
   const parsePass = report.checks.filter((check) => check.status === "pass").length;
   const parseWarn = report.checks.filter((check) => check.status === "warn").length;
   const parseFail = report.checks.filter((check) => check.status === "fail").length;
+  const hardCounts = countByStatus(report.hardSkills);
+  const softCounts = countByStatus(report.softSkills);
+  const keywordCounts = countByStatus(report.keywords);
+  const fixes = listedFixes(report);
+  const attention = parseWarn + parseFail;
+
   reportEl.classList.add("on");
   reportEl.innerHTML = `
-    <div class="report-head">
+    <div class="report-head" id="overview">
       <p class="eyebrow">Match report</p>
       <h2>How this resume reads against this job</h2>
-      <p>Charts compare this resume with this job. Every fix below is free and fully visible.</p>
+      <p>Jump to a section, filter skills, and open the fix for any gap. Every suggestion stays free and fully visible.</p>
     </div>
+
+    <nav class="report-nav" aria-label="Report sections">
+      ${navLink("overview", "Overview")}
+      ${navLink("hard-skills", `Hard skills · ${hardCounts.missing} missing`)}
+      ${navLink("soft-skills", `Soft skills · ${softCounts.missing} missing`)}
+      ${navLink("keywords", `Keywords · ${keywordCounts.missing} missing`)}
+      ${navLink("role-fit", "Role fit")}
+      ${navLink("parseability", `Parseability · ${attention} to review`)}
+      ${navLink("fixes", `Fixes · ${fixes.length}`)}
+      ${navLink("keyword-context", "Keyword context")}
+    </nav>
+
     <div class="scoreboard">
       <div class="score-card ${report.overall >= report.target ? "is-ready" : "is-short"}">
         <h3>Overall match</h3>
@@ -224,94 +316,250 @@ function renderReport(report: ScanReport) {
       </div>
       <div class="section-card">
         <h3>Section scores</h3>
-        ${barChart(
-          report.sections.map((section) => ({
-            label: section.label,
-            value: section.score,
-            note: section.included ? "" : "shown, not weighted",
-          })),
-        )}
+        ${barChart(report)}
       </div>
     </div>
 
-    <div class="block">
-      <h3>How this score works</h3>
+    ${excludedPanel(report)}
+
+    <details class="block how-block">
+      <summary>How this score works</summary>
       <p class="how">The overall match score is a weighted blend of hard skills (about half), job title, soft skills, and other keywords. Matching treats aliases, punctuation variants, and simple plurals as the same skill. Education and experience are included only when the job description states them. Parseability is scored on its own. A skill found at least once earns most of its credit; matching the job’s frequency earns the rest. This is a local comparison, not an employer ATS score.</p>
-    </div>
+    </details>
 
-    <div class="block">
-      <h3>Hard skills</h3>
-      <p class="sub">${missingHard.length} missing. Bars compare how often each skill appears in the job and on the resume.</p>
-      ${compareChart(report.hardSkills)}
-      ${skillTable(report.hardSkills)}
-    </div>
-    <div class="block">
-      <h3>Soft skills</h3>
-      ${compareChart(report.softSkills)}
-      ${skillTable(report.softSkills)}
-    </div>
-    <div class="block">
-      <h3>Keywords</h3>
-      ${compareChart(report.keywords)}
-      ${skillTable(report.keywords)}
-    </div>
+    ${skillSection("hard", "hard-skills", "Hard skills", report.hardSkills, fixes, "Bars compare how often each skill appears in the job and on the resume.")}
+    ${skillSection("soft", "soft-skills", "Soft skills", report.softSkills, fixes, "Filter the list to missing skills first, then open the matching fix.")}
+    ${skillSection("keywords", "keywords", "Keywords", report.keywords, fixes, "These are extra posting terms that are not already counted as skills.")}
 
-    <div class="block">
+    <div class="block" id="role-fit">
       <h3>Job title, education, and experience</h3>
-      <p><strong>Title:</strong> ${escapeHtml(report.title.detail)}</p>
-      <p class="check"><span class="fix">${escapeHtml(report.title.fix)}</span></p>
-      <p><strong>Education:</strong> ${escapeHtml(report.education.detail)}</p>
-      ${report.education.fix ? `<p class="fix">${escapeHtml(report.education.fix)}</p>` : ""}
-      <p><strong>Experience:</strong> ${escapeHtml(report.experience.detail)}</p>
-      ${report.experience.fix ? `<p class="fix">${escapeHtml(report.experience.fix)}</p>` : ""}
+      ${roleItem("Title", report.title.detail, report.title.matched ? "" : report.title.fix, "fix-title")}
+      ${roleItem("Education", report.education.detail, report.education.stated && !report.education.matched ? report.education.fix : "", "fix-education")}
+      ${roleItem("Experience", report.experience.detail, report.experience.stated && !report.experience.matched ? report.experience.fix : "", "fix-experience")}
     </div>
 
-    <div class="block">
+    <div class="block" id="parseability">
       <h3>ATS parseability · ${report.parseScore}</h3>
       <p class="sub">${report.wordCount} words · ${report.measurableResults} measurable result${report.measurableResults === 1 ? "" : "s"} · source: ${escapeHtml(sourceLabel(report))}</p>
       ${parseChart(report.parseScore, parsePass, parseWarn, parseFail)}
       <div class="checks">
-        ${report.checks
-          .map(
-            (check) => `<article class="check">
-              <strong>${escapeHtml(check.title)} <span class="pill ${check.status === "pass" ? "found" : "missing"}">${check.status}</span></strong>
-              <p>${escapeHtml(check.finding)}</p>
-              <p class="fix">${escapeHtml(check.fix)}</p>
-            </article>`,
-          )
-          .join("")}
+        ${report.checks.map((check) => parseCheck(check)).join("")}
       </div>
     </div>
 
-    <div class="block">
+    <div class="block" id="fixes">
       <h3>Fixes for every gap</h3>
-      <p class="sub">These suggestions are free and fully visible. No account is required.</p>
-      <ol class="fixes">${report.fixes.map((fix) => `<li>${escapeHtml(fix)}</li>`).join("")}</ol>
+      <p class="sub">These suggestions are free and fully visible. No account is required. Use a gap’s See fix button to land on the matching item.</p>
+      <ol class="fixes">${fixes
+        .map(
+          (fix) => `<li id="${escapeHtml(fix.id)}">
+            <span>${escapeHtml(fix.text)}</span>
+          </li>`,
+        )
+        .join("")}</ol>
     </div>
 
-    <div class="block">
+    <div class="block" id="keyword-context">
       <h3>Keyword context</h3>
-      <p class="sub">${selectedTerm ? `Showing “${escapeHtml(selectedTerm)}”` : "Choose a skill or keyword to highlight it in both texts."}</p>
+      <p class="sub">${selectedTerm ? `Highlighting “${escapeHtml(selectedTerm)}” in both texts.` : "Choose Show in texts on a skill or keyword to highlight it here."}</p>
       <div class="context">
-        <pre>${highlight(report.resumeText, selectedTerm)}</pre>
-        <pre>${highlight(report.jobText, selectedTerm)}</pre>
+        <figure>
+          <figcaption>Resume</figcaption>
+          <pre>${highlight(report.resumeText, selectedTerm)}</pre>
+        </figure>
+        <figure>
+          <figcaption>Job description</figcaption>
+          <pre>${highlight(report.jobText, selectedTerm)}</pre>
+        </figure>
       </div>
     </div>
   `;
+}
 
-  reportEl.querySelectorAll<HTMLButtonElement>("[data-exclude]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const name = button.dataset.exclude!;
-      if (!excluded.includes(name)) excluded.push(name);
-      runScan();
-    });
-  });
-  reportEl.querySelectorAll<HTMLButtonElement>("[data-term]").forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedTerm = button.dataset.term || null;
-      if (lastReport) renderReport(lastReport);
-    });
-  });
+function navLink(id: string, label: string): string {
+  return `<a href="#${id}">${escapeHtml(label)}</a>`;
+}
+
+function barChart(report: ScanReport): string {
+  const targets: Record<string, string> = {
+    hard: "hard-skills",
+    title: "role-fit",
+    soft: "soft-skills",
+    keywords: "keywords",
+    education: "role-fit",
+    experience: "role-fit",
+    parse: "parseability",
+  };
+  return `<div class="bar-chart" role="img" aria-label="Section scores">
+    ${report.sections
+      .map((section) => {
+        const value = section.score == null ? 0 : section.score;
+        const shown = section.score == null ? "—" : String(section.score);
+        const note = section.included ? "" : "shown, not weighted";
+        const href = targets[section.id] ?? "overview";
+        return `<a class="bar-row" href="#${href}">
+          <span>${escapeHtml(section.label)}${note ? ` · ${escapeHtml(note)}` : ""}</span>
+          <strong>${shown}</strong>
+          <div class="bar-track"><i style="width:${value}%"></i></div>
+        </a>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+function excludedPanel(report: ScanReport): string {
+  if (!report.excluded.length) return "";
+  return `<div class="block excluded-panel" id="excluded">
+    <h3>Excluded from this score</h3>
+    <p class="sub">These terms are ignored until you restore them. The score above already reflects that choice.</p>
+    <div class="excluded-list">
+      ${report.excluded
+        .map(
+          (name) => `<span class="excluded-chip">
+            ${escapeHtml(name)}
+            <button class="chip-btn" type="button" data-restore="${escapeHtml(name)}">Restore</button>
+          </span>`,
+        )
+        .join("")}
+      <button class="chip-btn" type="button" data-restore-all>Restore all</button>
+    </div>
+  </div>`;
+}
+
+function skillSection(
+  group: SkillGroup,
+  sectionId: string,
+  title: string,
+  skills: SkillHit[],
+  fixes: { id: string; text: string }[],
+  intro: string,
+): string {
+  const counts = countByStatus(skills);
+  const filter = skillFilters[group];
+  const visible = filterSkills(skills, filter);
+  return `<div class="block" id="${sectionId}">
+    <div class="block-head">
+      <h3>${escapeHtml(title)}</h3>
+      <p class="count-line"><span class="pill missing">${counts.missing} missing</span> <span class="pill found">${counts.found} found</span></p>
+    </div>
+    <p class="sub">${counts.missing} missing of ${counts.total || 0}. ${escapeHtml(intro)}</p>
+    ${filterBar(group, counts, filter)}
+    ${visible.length ? compareChart(visible, group) : emptyFilter(filter, title)}
+    ${visible.length ? skillList(visible, group, fixes) : ""}
+  </div>`;
+}
+
+function filterBar(
+  group: SkillGroup,
+  counts: { found: number; missing: number; total: number },
+  filter: SkillFilter,
+): string {
+  const options: { id: SkillFilter; label: string }[] = [
+    { id: "missing", label: `Missing ${counts.missing}` },
+    { id: "found", label: `Found ${counts.found}` },
+    { id: "all", label: `All ${counts.total}` },
+  ];
+  return `<div class="filter-bar" role="group" aria-label="${escapeHtml(group)} filters">
+    ${options
+      .map(
+        (option) => `<button class="filter-btn${filter === option.id ? " on" : ""}" type="button" data-filter-group="${group}" data-filter="${option.id}" aria-pressed="${filter === option.id}">${option.label}</button>`,
+      )
+      .join("")}
+  </div>`;
+}
+
+function emptyFilter(filter: SkillFilter, title: string): string {
+  if (filter === "missing") return `<p class="hint">No missing ${title.toLowerCase()} in this scan.</p>`;
+  if (filter === "found") return `<p class="hint">No found ${title.toLowerCase()} in this scan.</p>`;
+  return `<p class="hint">None extracted for this posting.</p>`;
+}
+
+function compareChart(skills: SkillHit[], group: SkillGroup): string {
+  const max = Math.max(1, ...skills.map((skill) => Math.max(skill.jdCount, skill.resumeCount)));
+  return `<details class="chart-fold" open>
+    <summary>Frequency chart · ${skills.length} shown</summary>
+    <div class="compare-chart" role="img" aria-label="Job and resume frequency">
+      <div class="compare-legend"><span class="job"></span> Job mentions <span class="resume"></span> Resume mentions</div>
+      ${skills
+        .map((skill) => {
+          const jobWidth = Math.round((skill.jdCount / max) * 100);
+          const resumeWidth = Math.round((skill.resumeCount / max) * 100);
+          return `<a class="compare-row${skill.found ? "" : " is-missing"}" href="#${skillDomId(group, skill.name)}">
+            <div class="compare-head">
+              <span>${escapeHtml(skill.name)}</span>
+              <span class="pill ${skill.found ? "found" : "missing"}">${skill.found ? "found" : "missing"}</span>
+            </div>
+            <div class="compare-bars">
+              <div class="compare-line"><em>Job ${skill.jdCount}</em><i class="job" style="width:${jobWidth}%"></i></div>
+              <div class="compare-line"><em>Resume ${skill.resumeCount}</em><i class="resume ${skill.found ? "" : "missing"}" style="width:${Math.max(resumeWidth, skill.found ? 0 : 4)}%"></i></div>
+            </div>
+          </a>`;
+        })
+        .join("")}
+    </div>
+  </details>`;
+}
+
+function skillList(skills: SkillHit[], group: SkillGroup, fixes: { id: string; text: string }[]): string {
+  return `<ul class="skill-list">
+    ${skills
+      .map((skill) => {
+        const listedId = skill.found ? null : findListedFixId(fixes, group, skill.name);
+        const selected = selectedTerm === skill.name;
+        return `<li class="skill-item${selected ? " is-selected" : ""}" id="${skillDomId(group, skill.name)}">
+          <div class="skill-top">
+            <strong>${escapeHtml(skill.name)}</strong>
+            <span class="pill ${skill.found ? "found" : "missing"}">${skill.found ? "Found on resume" : "Missing from resume"}</span>
+          </div>
+          <p class="freq">Job mentions ${skill.jdCount} · Resume mentions ${skill.resumeCount}</p>
+          ${skill.found ? "" : `<p class="fix skill-fix">${escapeHtml(skillFixText(group, skill))}</p>`}
+          <div class="skill-actions">
+            <button class="chip-btn" type="button" data-term="${escapeHtml(skill.name)}">Show in texts</button>
+            ${
+              skill.found
+                ? ""
+                : `<button class="chip-btn copper" type="button" data-jump="${listedId ?? skillDomId(group, skill.name)}">See fix</button>`
+            }
+            <button class="chip-btn exclude" type="button" data-exclude="${escapeHtml(skill.name)}">Exclude from score</button>
+          </div>
+        </li>`;
+      })
+      .join("")}
+  </ul>`;
+}
+
+function roleItem(label: string, detail: string, fix: string, fixId: string): string {
+  return `<article class="check">
+    <strong>${escapeHtml(label)}</strong>
+    <p>${escapeHtml(detail)}</p>
+    ${
+      fix
+        ? `<p class="fix">${escapeHtml(fix)}</p>
+           <div class="skill-actions"><button class="chip-btn copper" type="button" data-jump="${fixId}">See fix</button></div>`
+        : ""
+    }
+  </article>`;
+}
+
+function parseCheck(check: AtsCheck): string {
+  const needsFix = check.status !== "pass";
+  return `<article class="check">
+    <strong>${escapeHtml(check.title)} <span class="pill ${check.status === "pass" ? "found" : "missing"}">${check.status}</span></strong>
+    <p>${escapeHtml(check.finding)}</p>
+    <p class="fix">${escapeHtml(check.fix)}</p>
+    ${needsFix ? `<div class="skill-actions"><button class="chip-btn copper" type="button" data-jump="fix-check-${slugify(check.id)}">See fix</button></div>` : ""}
+  </article>`;
+}
+
+function jumpTo(id: string) {
+  const node = document.getElementById(id);
+  if (!node) {
+    document.getElementById("fixes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  reportEl.querySelectorAll(".is-target").forEach((item) => item.classList.remove("is-target"));
+  node.classList.add("is-target");
+  node.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function gaugeChart(score: number, target: number): string {
@@ -331,70 +579,22 @@ function gaugeChart(score: number, target: number): string {
   </svg>`;
 }
 
-function barChart(rows: { label: string; value: number | null; note: string }[]): string {
-  return `<div class="bar-chart" role="img" aria-label="Section scores">
-    ${rows
-      .map((row) => {
-        const value = row.value == null ? 0 : row.value;
-        const shown = row.value == null ? "—" : String(row.value);
-        return `<div class="bar-row">
-          <span>${escapeHtml(row.label)}${row.note ? ` · ${escapeHtml(row.note)}` : ""}</span>
-          <strong>${shown}</strong>
-          <div class="bar-track"><i style="width:${value}%"></i></div>
-        </div>`;
-      })
-      .join("")}
-  </div>`;
-}
-
-function compareChart(skills: SkillHit[]): string {
-  if (!skills.length) return "";
-  const max = Math.max(1, ...skills.map((skill) => Math.max(skill.jdCount, skill.resumeCount)));
-  return `<div class="compare-chart" role="img" aria-label="Job and resume frequency">
-    <div class="compare-legend"><span class="job"></span> Job frequency <span class="resume"></span> Resume frequency</div>
-    ${skills
-      .map((skill) => {
-        const jobWidth = Math.round((skill.jdCount / max) * 100);
-        const resumeWidth = Math.round((skill.resumeCount / max) * 100);
-        return `<div class="compare-row">
-          <span>${escapeHtml(skill.name)}</span>
-          <div class="compare-bars">
-            <div class="compare-line"><em>Job ${skill.jdCount}</em><i class="job" style="width:${jobWidth}%"></i></div>
-            <div class="compare-line"><em>Resume ${skill.resumeCount}</em><i class="resume ${skill.found ? "" : "missing"}" style="width:${Math.max(resumeWidth, skill.found ? 0 : 4)}%"></i></div>
-          </div>
-        </div>`;
-      })
-      .join("")}
-  </div>`;
-}
-
 function parseChart(score: number, pass: number, warn: number, fail: number): string {
   const total = Math.max(1, pass + warn + fail);
   return `<div class="parse-chart" role="img" aria-label="ATS parseability ${score}">
-    <div class="parse-score">${score}</div>
-    <div class="parse-stack">
-      <i class="pass" style="width:${(pass / total) * 100}%"></i>
-      <i class="warn" style="width:${(warn / total) * 100}%"></i>
-      <i class="fail" style="width:${(fail / total) * 100}%"></i>
+    <div>
+      <p class="parse-kicker">Parse score</p>
+      <div class="parse-score">${score}</div>
     </div>
-    <p class="hint">${pass} pass · ${warn} warn · ${fail} fail</p>
+    <div class="parse-meta">
+      <div class="parse-stack">
+        <i class="pass" style="width:${(pass / total) * 100}%"></i>
+        <i class="warn" style="width:${(warn / total) * 100}%"></i>
+        <i class="fail" style="width:${(fail / total) * 100}%"></i>
+      </div>
+      <p class="parse-legend"><span class="pass">Pass ${pass}</span><span class="warn">Warn ${warn}</span><span class="fail">Fail ${fail}</span></p>
+    </div>
   </div>`;
-}
-
-function skillTable(skills: SkillHit[]): string {
-  if (!skills.length) return `<p class="hint">None extracted for this posting.</p>`;
-  return `<ul class="skill-list">
-    ${skills
-      .map(
-        (skill) => `<li>
-          <button class="linkish" type="button" data-term="${escapeHtml(skill.name)}">${escapeHtml(skill.name)}</button>
-          <span class="pill ${skill.found ? "found" : "missing"}">${skill.found ? "found" : "missing"}</span>
-          <span class="freq">Job ${skill.jdCount} · Resume ${skill.resumeCount}</span>
-          <button class="linkish" type="button" data-exclude="${escapeHtml(skill.name)}">Exclude</button>
-        </li>`,
-      )
-      .join("")}
-  </ul>`;
 }
 
 function highlight(text: string, term: string | null): string {
