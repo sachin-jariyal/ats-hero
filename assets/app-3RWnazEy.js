@@ -237,8 +237,7 @@ please join us we're you'll we'll our
 
     <p class="status" id="status" role="alert"></p>
     <div class="actions">
-      <button class="btn copper" type="button" id="scan">3 · Score this match</button>
-      <button class="btn secondary" type="button" id="sample-both">Try both samples</button>
+      <button class="btn copper scan-btn" type="button" id="scan">Scan</button>
       <button class="btn ghost" type="button" id="clear">Clear</button>
     </div>
 
@@ -277,11 +276,34 @@ please join us we're you'll we'll our
       </div>
       <div class="section-card">
         <h3>Section scores</h3>
-        ${function(e){let t={hard:`hard-skills`,title:`role-fit`,soft:`soft-skills`,keywords:`keywords`,education:`role-fit`,experience:`role-fit`,parse:`parseability`};return`<div class="bar-chart" role="img" aria-label="Section scores">
-    ${e.sections.map(e=>{let n=e.score==null?0:e.score,r=e.score==null?`—`:String(e.score),i=e.included?``:`shown, not weighted`;return`<a class="bar-row" href="#${t[e.id]??`overview`}">
+        ${function(e){let{parseability:t,weighted:n}=function(e){let t=e.sections.find(e=>e.id===`parse`),n=e.sections.filter(e=>e.id!==`parse`),r=e.checks.filter(e=>e.status===`pass`).length,i=e.checks.length-r;return{parseability:{label:t?.label??`ATS parseability`,score:t?.score??e.parseScore,target:e.target,passed:r,toReview:i,total:e.checks.length},weighted:n}}(e),r={hard:`hard-skills`,title:`role-fit`,soft:`soft-skills`,keywords:`keywords`,education:`role-fit`,experience:`role-fit`,parse:`parseability`},i=Math.max(0,Math.min(100,t.score)),a=Math.max(0,Math.min(100,t.target)),o=t.toReview>0?`<span class="pill missing">${t.toReview} to review</span>`:`<span class="pill found">All checks passed</span>`;return`<a class="parse-spotlight" href="#parseability" data-jump="parseability" aria-label="${$(`${t.label} ${t.score} out of 100. Shown, not weighted. ${t.passed} passed, ${t.toReview} to review. Jump to Parseability checks.`)}">
+    <div class="parse-spotlight-top">
+      <div class="parse-spotlight-title">
+        <span class="parse-spotlight-name">${$(t.label)}</span>
+        <span class="parse-spotlight-tag">Shown, not weighted</span>
+      </div>
+      <div class="parse-spotlight-score">
+        <strong>${t.score}</strong><span>/ 100</span>
+      </div>
+    </div>
+    <div class="parse-spotlight-track" style="--score:${i}%; --target:${a}%;">
+      <i class="parse-spotlight-fill"></i>
+      <span class="parse-spotlight-target" aria-hidden="true"></span>
+    </div>
+    <div class="parse-spotlight-meta">
+      <div class="parse-spotlight-pills">
+        <span class="pill found">${t.passed} passed</span>
+        ${o}
+        <span class="parse-spotlight-bench">Target ${t.target}</span>
+      </div>
+      <span class="parse-spotlight-cta">Jump to checks &rarr;</span>
+    </div>
+  </a>
+  <div class="bar-chart" role="img" aria-label="Weighted section scores">
+    ${n.map(e=>{let t=e.score==null?0:e.score,n=e.score==null?`—`:String(e.score),i=e.included?``:`shown, not weighted`;return`<a class="bar-row" href="#${r[e.id]??`overview`}">
           <span>${$(e.label)}${i?` · ${$(i)}`:``}</span>
-          <strong>${r}</strong>
-          <div class="bar-track"><i style="width:${n}%"></i></div>
+          <strong>${n}</strong>
+          <div class="bar-track"><i style="width:${t}%"></i></div>
         </a>`}).join(``)}
   </div>`}(e)}
       </div>
@@ -409,7 +431,7 @@ please join us we're you'll we'll our
     <p>${$(t)}</p>
     ${n?`<p class="fix">${$(n)}</p>
            <div class="skill-actions"><button class="chip-btn copper" type="button" data-jump="${r}">See fix</button></div>`:``}
-  </article>`}function p5(){let e=function(e,t,n){return e?{kind:`scored`,kicker:`Scan`,value:String(e.overall),note:e.overall>=e.target?`At target ${e.target}`:`Target ${e.target}`,score:e.overall,insights:function(e){let t=fx(e.hardSkills),n=e.checks.filter(e=>e.status!==`pass`).length,r=function(e){let t=e.sections.filter(e=>e.score!=null);return t.length?t.reduce((e,t)=>(t.score??100)<(e.score??100)?t:e):null}(e),i=[{id:`hard-skills`,label:`Hard skills`,detail:`${t.found} found · ${t.missing} missing`,jump:`hard-skills`},{id:`parseability`,label:`Parseability`,detail:`${e.parseScore} · ${n} to review`,jump:`parseability`}];return r&&i.push({id:`weakest`,label:`Weakest section`,detail:`${r.label} · ${r.score}`,jump:function(e){return _x[e]??`overview`}(r.id)}),i}(e)}:t||n?{kind:`ready`,kicker:`Ready to score`,value:`Ready`,note:t&&n?`Press Score this match`:`Add the missing text`,hint:`This ring fills with the Scan after you score a resume against a job.`}:{kind:`empty`,kicker:`No score yet`,value:`—`,note:`Waiting for a scan`,hint:`Add a resume and a job. The Scan and a short insight will appear here.`}}(Cx,!!Ex.value.trim(),!!e5.value.trim()),t=e.kind===`scored`?Math.max(0,Math.min(100,e.score))/100:0,n=2*Math.PI*86;a5.dataset.state=e.kind,a5.innerHTML=`
+  </article>`}function p5(){let e=function(e,t,n){return e?{kind:`scored`,kicker:`Scan`,value:String(e.overall),note:e.overall>=e.target?`At target ${e.target}`:`Target ${e.target}`,score:e.overall,insights:function(e){let t=fx(e.hardSkills),n=e.checks.filter(e=>e.status!==`pass`).length,r=function(e){let t=e.sections.filter(e=>e.score!=null);return t.length?t.reduce((e,t)=>(t.score??100)<(e.score??100)?t:e):null}(e),i=[{id:`hard-skills`,label:`Hard skills`,detail:`${t.found} found · ${t.missing} missing`,jump:`hard-skills`},{id:`parseability`,label:`Parseability`,detail:`${e.parseScore} · ${n} to review`,jump:`parseability`}];return r&&i.push({id:`weakest`,label:`Weakest section`,detail:`${r.label} · ${r.score}`,jump:function(e){return _x[e]??`overview`}(r.id)}),i}(e)}:t||n?{kind:`ready`,kicker:`Ready to score`,value:`Ready`,note:t&&n?`Press Scan`:`Add the missing text`,hint:`This ring fills with the Scan after you score a resume against a job.`}:{kind:`empty`,kicker:`No score yet`,value:`—`,note:`Waiting for a scan`,hint:`Add a resume and a job. The Scan and a short insight will appear here.`}}(Cx,!!Ex.value.trim(),!!e5.value.trim()),t=e.kind===`scored`?Math.max(0,Math.min(100,e.score))/100:0,n=2*Math.PI*86;a5.dataset.state=e.kind,a5.innerHTML=`
     <div class="hero-ring" role="img" aria-label="${e.kind===`scored`?`Scan ${e.value} out of 100`:e.kicker}">
       <svg viewBox="0 0 220 220" aria-hidden="true">
         <circle class="hero-ring-track" cx="110" cy="110" r="86"></circle>
@@ -429,4 +451,4 @@ please join us we're you'll we'll our
                   <b>${$(e.detail)}</b>
                 </button>`).join(``)}
           </div>`:`<p class="hero-meter-hint">${$(e.hint)}</p>`}
-  `}p5(),document.querySelector(`#pick-file`).addEventListener(`click`,()=>r5.click()),document.querySelector(`#sample-resume`).addEventListener(`click`,()=>{Ex.value=p,yx=v8(p),bx=!0,_5(),v5(``),p5()}),document.querySelector(`#sample-job`).addEventListener(`click`,()=>{e5.value=m,xx=!0,_5(),v5(``),p5()}),document.querySelector(`#sample-both`).addEventListener(`click`,()=>{Ex.value=p,e5.value=m,yx=v8(p),xx=bx=!0,Sx=[],_5(),s5()}),document.querySelector(`#clear`).addEventListener(`click`,()=>{yx=null,Ex.value=``,e5.value=``,xx=bx=!1,Sx=[],wx=Cx=null,n5.classList.remove(`on`),n5.innerHTML=``,r5.value=``,_5(),v5(``),p5()}),document.querySelector(`#scan`).addEventListener(`click`,()=>s5()),Ex.addEventListener(`input`,()=>{bx=!1,yx=Ex.value.trim()?v8(Ex.value):null,_5(),p5()}),e5.addEventListener(`input`,()=>{xx=!1,_5(),p5()}),r5.addEventListener(`change`,()=>{let e=r5.files?.[0];e&&o5(e)}),[`dragenter`,`dragover`].forEach(e=>{i5.addEventListener(e,e=>{e.preventDefault(),i5.classList.add(`drag`)})}),[`dragleave`,`drop`].forEach(e=>{i5.addEventListener(e,e=>{e.preventDefault(),i5.classList.remove(`drag`)})}),i5.addEventListener(`drop`,e=>{let t=e.dataTransfer?.files[0];t&&o5(t)}),n5.addEventListener(`click`,e=>{let t=e.target.closest(`button, a`);if(t&&n5.contains(t)){if(t.dataset.filterGroup&&t.dataset.filter){let e=t.dataset.filterGroup;Tx[e]=t.dataset.filter,c5()}else if(t.dataset.exclude){let e=t.dataset.exclude;Sx.includes(e)||Sx.push(e),wx===e&&(wx=null),s5({keepView:!0})}else t.dataset.restore?(Sx=Sx.filter(e=>e!==t.dataset.restore),s5({keepView:!0})):t.dataset.restoreAll===void 0?t.dataset.term?(wx=t.dataset.term,c5(),document.querySelector(`#keyword-context`)?.scrollIntoView({behavior:`smooth`,block:`start`})):t.dataset.jump&&(e.preventDefault(),h5(t.dataset.jump)):(Sx=[],s5({keepView:!0}))}}),a5.addEventListener(`click`,e=>{let t=e.target.closest(`[data-jump]`);t&&a5.contains(t)&&t.dataset.jump&&m5(t.dataset.jump)}),a5.addEventListener(`mouseover`,e=>{let t=e.target.closest(`[data-jump]`);t&&a5.contains(t)&&t.dataset.jump&&(e.relatedTarget instanceof Node&&t.contains(e.relatedTarget)||m5(t.dataset.jump))});function m5(e){n5.classList.contains(`on`)&&h5(e)}function h5(e){let t=document.getElementById(e);if(!t){document.getElementById(`fixes`)?.scrollIntoView({behavior:`smooth`,block:`start`});return}n5.querySelectorAll(`.is-target`).forEach(e=>e.classList.remove(`is-target`)),t.classList.add(`is-target`);let n=t.classList.contains(`block`)||t.id===`overview`;t.scrollIntoView({behavior:`smooth`,block:n?`start`:`center`})}function g5(e,t){let n=$(e);if(!t)return n;let r=new RegExp($(t).replace(/[.*+?^${}()|[\]\\]/g,`\\$&`),`ig`);return n.replace(r,e=>`<mark>${e}</mark>`)}function _5(){document.querySelector(`#resume-sample`).classList.toggle(`on`,bx),document.querySelector(`#job-sample`).classList.toggle(`on`,xx)}function v5(e){t5.textContent=e,e&&t5.scrollIntoView({block:`nearest`,behavior:`smooth`})}function $(e){return e.replaceAll(`&`,`&amp;`).replaceAll(`<`,`&lt;`).replaceAll(`>`,`&gt;`).replaceAll(`"`,`&quot;`)}
+  `}p5(),document.querySelector(`#pick-file`).addEventListener(`click`,()=>r5.click()),document.querySelector(`#sample-resume`).addEventListener(`click`,()=>{Ex.value=p,yx=v8(p),bx=!0,_5(),v5(``),p5()}),document.querySelector(`#sample-job`).addEventListener(`click`,()=>{e5.value=m,xx=!0,_5(),v5(``),p5()}),document.querySelector(`#clear`).addEventListener(`click`,()=>{yx=null,Ex.value=``,e5.value=``,xx=bx=!1,Sx=[],wx=Cx=null,n5.classList.remove(`on`),n5.innerHTML=``,r5.value=``,_5(),v5(``),p5()}),document.querySelector(`#scan`).addEventListener(`click`,()=>s5()),Ex.addEventListener(`input`,()=>{bx=!1,yx=Ex.value.trim()?v8(Ex.value):null,_5(),p5()}),e5.addEventListener(`input`,()=>{xx=!1,_5(),p5()}),r5.addEventListener(`change`,()=>{let e=r5.files?.[0];e&&o5(e)}),[`dragenter`,`dragover`].forEach(e=>{i5.addEventListener(e,e=>{e.preventDefault(),i5.classList.add(`drag`)})}),[`dragleave`,`drop`].forEach(e=>{i5.addEventListener(e,e=>{e.preventDefault(),i5.classList.remove(`drag`)})}),i5.addEventListener(`drop`,e=>{let t=e.dataTransfer?.files[0];t&&o5(t)}),n5.addEventListener(`click`,e=>{let t=e.target.closest(`button, a`);if(t&&n5.contains(t)){if(t.dataset.filterGroup&&t.dataset.filter){let e=t.dataset.filterGroup;Tx[e]=t.dataset.filter,c5()}else if(t.dataset.exclude){let e=t.dataset.exclude;Sx.includes(e)||Sx.push(e),wx===e&&(wx=null),s5({keepView:!0})}else t.dataset.restore?(Sx=Sx.filter(e=>e!==t.dataset.restore),s5({keepView:!0})):t.dataset.restoreAll===void 0?t.dataset.term?(wx=t.dataset.term,c5(),document.querySelector(`#keyword-context`)?.scrollIntoView({behavior:`smooth`,block:`start`})):t.dataset.jump&&(e.preventDefault(),h5(t.dataset.jump)):(Sx=[],s5({keepView:!0}))}}),a5.addEventListener(`click`,e=>{let t=e.target.closest(`[data-jump]`);t&&a5.contains(t)&&t.dataset.jump&&m5(t.dataset.jump)}),a5.addEventListener(`mouseover`,e=>{let t=e.target.closest(`[data-jump]`);t&&a5.contains(t)&&t.dataset.jump&&(e.relatedTarget instanceof Node&&t.contains(e.relatedTarget)||m5(t.dataset.jump))});function m5(e){n5.classList.contains(`on`)&&h5(e)}function h5(e){let t=document.getElementById(e);if(!t){document.getElementById(`fixes`)?.scrollIntoView({behavior:`smooth`,block:`start`});return}n5.querySelectorAll(`.is-target`).forEach(e=>e.classList.remove(`is-target`)),t.classList.add(`is-target`);let n=t.classList.contains(`block`)||t.id===`overview`;t.scrollIntoView({behavior:`smooth`,block:n?`start`:`center`})}function g5(e,t){let n=$(e);if(!t)return n;let r=new RegExp($(t).replace(/[.*+?^${}()|[\]\\]/g,`\\$&`),`ig`);return n.replace(r,e=>`<mark>${e}</mark>`)}function _5(){document.querySelector(`#resume-sample`).classList.toggle(`on`,bx),document.querySelector(`#job-sample`).classList.toggle(`on`,xx)}function v5(e){t5.textContent=e,e&&t5.scrollIntoView({block:`nearest`,behavior:`smooth`})}function $(e){return e.replaceAll(`&`,`&amp;`).replaceAll(`<`,`&lt;`).replaceAll(`>`,`&gt;`).replaceAll(`"`,`&quot;`)}

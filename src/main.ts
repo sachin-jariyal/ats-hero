@@ -9,6 +9,7 @@ import {
   filterSkills,
   findListedFixId,
   listedFixes,
+  partitionSectionScores,
   skillDomId,
   skillFixText,
   slugify,
@@ -106,8 +107,7 @@ app.innerHTML = `
 
     <p class="status" id="status" role="alert"></p>
     <div class="actions">
-      <button class="btn copper" type="button" id="scan">3 · Score this match</button>
-      <button class="btn secondary" type="button" id="sample-both">Try both samples</button>
+      <button class="btn copper scan-btn" type="button" id="scan">Scan</button>
       <button class="btn ghost" type="button" id="clear">Clear</button>
     </div>
 
@@ -140,16 +140,6 @@ document.querySelector("#sample-job")!.addEventListener("click", () => {
   setSampleFlags();
   setStatus("");
   renderHeroMeter();
-});
-document.querySelector("#sample-both")!.addEventListener("click", () => {
-  resumeText.value = SAMPLE_RESUME;
-  jobText.value = SAMPLE_JOB;
-  resume = parsePastedResume(SAMPLE_RESUME);
-  resumeSample = true;
-  jobSample = true;
-  excluded = [];
-  setSampleFlags();
-  runScan();
 });
 document.querySelector("#clear")!.addEventListener("click", () => {
   resume = null;
@@ -410,6 +400,7 @@ function navLink(id: string, label: string): string {
 }
 
 function barChart(report: ScanReport): string {
+  const { parseability, weighted } = partitionSectionScores(report);
   const targets: Record<string, string> = {
     hard: "hard-skills",
     title: "role-fit",
@@ -419,8 +410,39 @@ function barChart(report: ScanReport): string {
     experience: "role-fit",
     parse: "parseability",
   };
-  return `<div class="bar-chart" role="img" aria-label="Section scores">
-    ${report.sections
+  const parseClamped = Math.max(0, Math.min(100, parseability.score));
+  const targetClamped = Math.max(0, Math.min(100, parseability.target));
+  const reviewSummary =
+    parseability.toReview > 0
+      ? `<span class="pill missing">${parseability.toReview} to review</span>`
+      : `<span class="pill found">All checks passed</span>`;
+  const spotlightAria = `${parseability.label} ${parseability.score} out of 100. Shown, not weighted. ${parseability.passed} passed, ${parseability.toReview} to review. Jump to Parseability checks.`;
+
+  return `<a class="parse-spotlight" href="#parseability" data-jump="parseability" aria-label="${escapeHtml(spotlightAria)}">
+    <div class="parse-spotlight-top">
+      <div class="parse-spotlight-title">
+        <span class="parse-spotlight-name">${escapeHtml(parseability.label)}</span>
+        <span class="parse-spotlight-tag">Shown, not weighted</span>
+      </div>
+      <div class="parse-spotlight-score">
+        <strong>${parseability.score}</strong><span>/ 100</span>
+      </div>
+    </div>
+    <div class="parse-spotlight-track" style="--score:${parseClamped}%; --target:${targetClamped}%;">
+      <i class="parse-spotlight-fill"></i>
+      <span class="parse-spotlight-target" aria-hidden="true"></span>
+    </div>
+    <div class="parse-spotlight-meta">
+      <div class="parse-spotlight-pills">
+        <span class="pill found">${parseability.passed} passed</span>
+        ${reviewSummary}
+        <span class="parse-spotlight-bench">Target ${parseability.target}</span>
+      </div>
+      <span class="parse-spotlight-cta">Jump to checks &rarr;</span>
+    </div>
+  </a>
+  <div class="bar-chart" role="img" aria-label="Weighted section scores">
+    ${weighted
       .map((section) => {
         const value = section.score == null ? 0 : section.score;
         const shown = section.score == null ? "—" : String(section.score);

@@ -91,7 +91,7 @@ export function heroMeterState(
       kind: "ready",
       kicker: "Ready to score",
       value: "Ready",
-      note: resumeReady && jobReady ? "Press Score this match" : "Add the missing text",
+      note: resumeReady && jobReady ? "Press Scan" : "Add the missing text",
       hint: "This ring fills with the Scan after you score a resume against a job.",
     };
   }

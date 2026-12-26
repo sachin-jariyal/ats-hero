@@ -10,7 +10,9 @@ describe("hero score insights", () => {
   it("shows an empty or ready state before a scan", () => {
     expect(heroMeterState(null, false, false).kind).toBe("empty");
     expect(heroMeterState(null, true, false).kind).toBe("ready");
-    expect(heroMeterState(null, true, true).value).toBe("Ready");
+    const ready = heroMeterState(null, true, true);
+    expect(ready.value).toBe("Ready");
+    expect(ready.note).toBe("Press Scan");
   });
 
   it("puts the generated Scan in the scored state", () => {
