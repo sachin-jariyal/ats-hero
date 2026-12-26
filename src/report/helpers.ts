@@ -1,4 +1,4 @@
-import type { ScanReport, SkillHit } from "../types";
+import type { ScanReport, SectionScore, SkillHit } from "../types";
 
 export type SkillFilter = "missing" | "found" | "all";
 export type SkillGroup = "hard" | "soft" | "keywords";
@@ -44,6 +44,36 @@ export type ListedFix = {
   id: string;
   text: string;
 };
+
+export type ParseabilitySpotlight = {
+  label: string;
+  score: number;
+  target: number;
+  passed: number;
+  toReview: number;
+  total: number;
+};
+
+export function partitionSectionScores(report: ScanReport): {
+  parseability: ParseabilitySpotlight;
+  weighted: SectionScore[];
+} {
+  const parseSection = report.sections.find((section) => section.id === "parse");
+  const weighted = report.sections.filter((section) => section.id !== "parse");
+  const passed = report.checks.filter((check) => check.status === "pass").length;
+  const toReview = report.checks.length - passed;
+  return {
+    parseability: {
+      label: parseSection?.label ?? "ATS parseability",
+      score: parseSection?.score ?? report.parseScore,
+      target: report.target,
+      passed,
+      toReview,
+      total: report.checks.length,
+    },
+    weighted,
+  };
+}
 
 export function listedFixes(report: ScanReport): ListedFix[] {
   const used = new Set<string>();

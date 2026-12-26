@@ -8,6 +8,7 @@ import {
   filterSkills,
   findListedFixId,
   listedFixes,
+  partitionSectionScores,
   skillFixText,
 } from "./helpers";
 
@@ -30,5 +31,15 @@ describe("report helpers", () => {
     const listedId = findListedFixId(fixes, "hard", "accessibility");
     expect(listedId).toBe("fix-hard-accessibility");
     expect(fixes.some((fix) => fix.id === listedId && fix.text === skillFixText("hard", accessibility!))).toBe(true);
+  });
+
+  it("separates ATS parseability from the 6 weighted section scores", () => {
+    const { parseability, weighted } = partitionSectionScores(report);
+    expect(parseability.label).toBe("ATS parseability");
+    expect(parseability.score).toBe(report.parseScore);
+    expect(parseability.target).toBe(report.target);
+    expect(parseability.passed + parseability.toReview).toBe(report.checks.length);
+    expect(weighted).toHaveLength(6);
+    expect(weighted.some((section) => section.id === "parse")).toBe(false);
   });
 });
