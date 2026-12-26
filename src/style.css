@@ -331,6 +331,7 @@ button { cursor: pointer; }
 .drop.drag { border-color: #ffffff; background: rgba(255, 255, 255, 0.12); }
 .drop p { margin: 0 0 8px; color: #e8f8f0; font-size: 0.92rem; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-end { justify-content: flex-end; }
 
 .btn {
   border: 0;

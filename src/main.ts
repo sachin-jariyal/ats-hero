@@ -97,7 +97,7 @@ app.innerHTML = `
           <h3><span class="step-num">2</span> Job description</h3>
           <span class="sample-flag" id="job-sample">ATS Hero sample data</span>
         </header>
-        <div class="row">
+        <div class="row row-end">
           <button class="btn secondary" type="button" id="sample-job">Use sample job description</button>
         </div>
         <label class="hint" for="job-text">Paste the job posting</label>
